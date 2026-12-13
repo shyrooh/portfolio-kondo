@@ -3,11 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
 const { profile } = await getCms();
-const name = profile.name || "RYOSUKE KONDO";
-const role = profile.role || "Journalist";
-const career = profile.career || "1994年生まれ。新聞社で7年間勤務し、2023年度に退社。\n渡英後、ウクライナを定期的に訪問し、戦争と戦時下の暮らしを言葉で伝えている。";
 ---
-<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby="name"><p class="meta">{role}</p><h2 id="name">{name}</h2><p class="career">{career}</p></section></div></BaseLayout>
+<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby="name"><p class="meta">{profile.role}</p><h2 id="name">{profile.name}</h2><p class="career">{profile.career}</p></section></div></BaseLayout>
 <style>
 .career { white-space:pre-line; } .profile { padding-top:40px; display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center; } h2 { font-family:"Playfair Display",serif; font-size:32px; line-height:1.4; letter-spacing:-.6px; } .profile>p:last-child { max-width:640px; font-size:16px; } @media(max-width:700px) { h2 { font-size:24px; letter-spacing:-.3px; } }
 </style>
