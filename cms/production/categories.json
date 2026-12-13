@@ -5,7 +5,7 @@
       "name": "カテゴリ名",
       "kind": "text",
       "description": null,
-      "required": false,
+      "required": true,
       "textSizeLimitValidation": null,
       "patternMatchValidation": null,
       "isUnique": false,

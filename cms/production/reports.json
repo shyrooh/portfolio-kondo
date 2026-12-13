@@ -76,6 +76,28 @@
       "required": false,
       "listViewFieldId": "DEFAULT",
       "referencedApiEndpoint": "categories"
+    },
+    {
+      "fieldId": "eyecatchAlt",
+      "name": "記事写真の代替テキスト",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "eyecatchCaption",
+      "name": "記事写真の説明",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
     }
   ],
   "customFields": []

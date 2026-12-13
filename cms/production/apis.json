@@ -1,18 +1,28 @@
 {
   "apis": [
     {
-      "endpoint": "reports",
+      "name": "プロフィール",
+      "endpoint": "profile",
+      "type": "object"
+    },
+    {
+      "name": "写真",
+      "endpoint": "gallery",
+      "type": "list"
+    },
+    {
       "name": "記事",
+      "endpoint": "reports",
       "type": "list"
     },
     {
-      "endpoint": "locations",
       "name": "設定_取材地",
+      "endpoint": "locations",
       "type": "list"
     },
     {
-      "endpoint": "categories",
       "name": "設定_カテゴリ",
+      "endpoint": "categories",
       "type": "list"
     }
   ]

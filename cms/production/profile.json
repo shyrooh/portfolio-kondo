@@ -1,0 +1,120 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "name",
+      "name": "氏名・英語表記",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "role",
+      "name": "肩書き",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "heroTitle",
+      "name": "Homeのメイン見出し",
+      "kind": "textArea",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "heroIntroduction",
+      "name": "Homeの紹介文",
+      "kind": "textArea",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "visionTitle",
+      "name": "Visionの見出し",
+      "kind": "textArea",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "visionBody",
+      "name": "Visionの本文",
+      "kind": "textArea",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "featuredPhotos",
+      "name": "トップ掲載写真",
+      "kind": "relationList",
+      "description": null,
+      "required": false,
+      "relationListCountLimitValidation": null,
+      "listViewFieldId": "DEFAULT",
+      "referencedApiEndpoint": "gallery"
+    },
+    {
+      "fieldId": "career",
+      "name": "略歴",
+      "kind": "textArea",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "contactEmail",
+      "name": "公開メールアドレス",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "linkedinUrl",
+      "name": "LinkedIn URL",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "xUrl",
+      "name": "X URL",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    }
+  ],
+  "customFields": []
+}
