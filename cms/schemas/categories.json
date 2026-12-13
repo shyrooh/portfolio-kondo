@@ -1,0 +1,19 @@
+{
+  "endpoint": "categories",
+  "name": "設定_カテゴリ",
+  "type": "list",
+  "apiFields": [
+    {
+      "fieldId": "name",
+      "name": "カテゴリ名",
+      "kind": "text",
+      "description": null,
+      "required": true,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    }
+  ],
+  "customFields": []
+}

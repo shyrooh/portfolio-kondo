@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cms:diff": "node scripts/cmsSchema.mjs",
+    "cms:check": "node scripts/cmsSchema.mjs --live",
+    "cms:snapshot": "node scripts/cmsSchema.mjs --snapshot",
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",

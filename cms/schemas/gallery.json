@@ -1,0 +1,39 @@
+{
+  "endpoint": "gallery",
+  "name": "写真",
+  "type": "list",
+  "apiFields": [
+    {
+      "fieldId": "title",
+      "name": "写真のキャプション見出し",
+      "kind": "text",
+      "required": true
+    },
+    {
+      "fieldId": "takenDate",
+      "name": "撮影時期",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "location",
+      "name": "撮影地",
+      "kind": "relationList",
+      "required": true,
+      "referencedApiEndpoint": "locations"
+    },
+    {
+      "fieldId": "photo",
+      "name": "写真",
+      "kind": "media",
+      "required": true
+    },
+    {
+      "fieldId": "photoAlt",
+      "name": "写真の代替テキスト",
+      "kind": "text",
+      "required": true
+    }
+  ],
+  "customFields": []
+}

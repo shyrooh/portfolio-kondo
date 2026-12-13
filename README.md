@@ -27,7 +27,9 @@ pnpm dev
 ```
 
 表示先は `http://localhost:4321` です。CMSの認証情報がなくても起動できます。
-`.env.example` は将来の接続用テンプレートです。CMS接続を実装する際に `.env` へコピーし、値を設定します。現時点でCMS通信は発生しません。
+認証情報は1Passwordで管理し、リポジトリに環境ファイルを置きません。現時点でサイトからCMS通信は発生しません。
+
+CMSのAPI定義は `cms/schemas/` で管理します。[ローカル変更・差分確認・本番反映の手順](cms/README.md) に従って更新します。
 
 ```sh
 pnpm lint       # JS・TSのlintとJS・TS・JSON・CSS等の整形検査

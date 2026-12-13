@@ -1,0 +1,27 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "name",
+      "name": "地名",
+      "kind": "text",
+      "description": null,
+      "required": true,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "country",
+      "name": "国名",
+      "kind": "text",
+      "description": null,
+      "required": true,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    }
+  ],
+  "customFields": []
+}
