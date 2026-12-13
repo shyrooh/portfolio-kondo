@@ -4,7 +4,7 @@ import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
 const { profile } = await getCms();
 ---
-<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby={profile.name ? "name" : undefined}>{profile.role && <p class="meta">{profile.role}</p>}{profile.name && <h2 id="name">{profile.name}</h2>}{profile.career && <p class="career">{profile.career}</p>}{!profile.name && !profile.role && !profile.career && <p>プロフィールは準備中です。</p>}</section></div></BaseLayout>
+<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby="name"><p class="meta">{profile.role}</p><h2 id="name">{profile.name}</h2><p class="career">{profile.career}</p></section></div></BaseLayout>
 <style>
 .career { white-space:pre-line; } .profile { padding-top:40px; display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center; } h2 { font-family:"Playfair Display",serif; font-size:32px; line-height:1.4; letter-spacing:-.6px; } .profile>p:last-child { max-width:640px; font-size:16px; } @media(max-width:700px) { h2 { font-size:24px; letter-spacing:-.3px; } }
 </style>

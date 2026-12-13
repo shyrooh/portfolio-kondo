@@ -142,7 +142,7 @@ Galleryには記事参照フィールドがありません。写真ごとの「R
 
 ## 2026-12-14 サンプル原稿のCMS登録
 
-Vision・Aboutのデザイン原稿をprofile APIへ登録する。画面は既存のCMS取得値のみを表示し、コード内のサンプル文言・未入力時のサンプル分岐は削除する。
+Vision・Aboutのデザイン原稿をprofile APIへ登録する。画面は既存のCMS取得値のみを表示し、コード内のサンプル文言と未入力時の代替文言・表示分岐は削除する。
 
 Contactには見本用のcontact@example.com、https://example.com/linkedin、https://example.com/xを登録する。本人の連絡先ではないため、クライアント向け本番公開前に実連絡先へ置き換える。Visionは確認用原稿であり、本人の信条として確認された正式原稿ではない。CMSのスキーマ変更は行わず、提案サイトのnoindexを維持する。
 
