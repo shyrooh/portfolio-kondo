@@ -4,6 +4,6 @@ import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
 const { contacts } = await getCms();
 ---
-<BaseLayout title="Contact"><div class="wrap"><PageHeading title="Contact" /><div class="contact-channels">{contacts.length ? contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>) : ["Email", "LinkedIn", "X"].map(label => <div class="contact-channel"><span>{label}</span><span aria-hidden="true">→</span></div>)}</div></div></BaseLayout>
+<BaseLayout title="Contact"><div class="wrap"><PageHeading title="Contact" /><div class="contact-channels">{contacts.length ? contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>) : <p>連絡先は準備中です。</p>}</div></div></BaseLayout>
 
 <style>.contact-channels { max-width:800px; margin-inline:auto; } .contact-channel { display:flex; justify-content:space-between; align-items:center; min-height:88px; padding:24px 0; border-bottom:1px solid var(--line); font-size:24px; } @media(max-width:700px) { .contact-channel { font-size:20px; min-height:76px; } }</style>
