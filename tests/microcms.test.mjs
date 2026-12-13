@@ -124,6 +124,18 @@ test("空プロフィール・空リストは空状態、認証/応答不正は�
   );
   await assert.rejects(loadCms({}, api()), /set MICROCMS/);
 });
+test("写真のキャプションが未登録でも取得でき、代替テキストは必須を保つ", async () => {
+  const data = await loadCms(
+    env,
+    api({ gallery: [{ ...photo, title: null }] }),
+  );
+  assert.equal(data.gallery[0].title, "");
+  await assert.rejects(
+    loadCms(env, api({ gallery: [{ ...photo, title: null, photoAlt: "" }] })),
+    /text/,
+  );
+});
+
 test("空ページ・重複ID・総数変動で欠落を公開しない", async () => {
   const base = api();
   for (const response of [

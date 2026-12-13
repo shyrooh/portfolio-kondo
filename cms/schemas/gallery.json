@@ -7,7 +7,7 @@
       "fieldId": "title",
       "name": "写真のキャプション見出し",
       "kind": "text",
-      "required": true
+      "required": false
     },
     {
       "fieldId": "takenDate",
