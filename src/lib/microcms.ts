@@ -253,7 +253,7 @@ export async function loadCms(
     if (!image.url) throw new Error("CMS gallery: missing photo");
     return {
       id: id(v.id),
-      title: text(v.title, true),
+      title: text(v.title),
       photo: image.url,
       photoAlt: text(v.photoAlt, true),
       width: image.width,
