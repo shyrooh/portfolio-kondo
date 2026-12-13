@@ -22,5 +22,5 @@ this.querySelector<HTMLElement>(".slide-controls")!.hidden = slides.length < 2;
 if(!customElements.get("gallery-slideshow")) customElements.define("gallery-slideshow", GallerySlideshow);
 </script>
 <style>
-gallery-slideshow { display:block; width:min(100%,800px); margin-inline:auto; text-align:left; touch-action:pan-y; } figcaption { margin-top:16px; display:flex; justify-content:space-between; gap:16px; } .slide-controls svg { display:block; flex-shrink:0; } .slide-controls { display:flex; align-items:center; justify-content:space-between; margin-top:16px; } @media(max-width:700px) { figcaption { font-size:12px; } }
+gallery-slideshow { display:block; width:100%; margin-inline:auto; text-align:left; touch-action:pan-y; } figcaption { margin-top:16px; display:flex; justify-content:space-between; gap:16px; } .slide-controls svg { display:block; flex-shrink:0; } .slide-controls { display:flex; align-items:center; justify-content:space-between; margin-top:16px; } @media(max-width:700px) { figcaption { font-size:12px; } }
 </style>
