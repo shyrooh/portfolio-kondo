@@ -1,0 +1,19 @@
+{
+  "apis": [
+    {
+      "endpoint": "reports",
+      "name": "記事",
+      "type": "list"
+    },
+    {
+      "endpoint": "locations",
+      "name": "設定_取材地",
+      "type": "list"
+    },
+    {
+      "endpoint": "categories",
+      "name": "設定_カテゴリ",
+      "type": "list"
+    }
+  ]
+}

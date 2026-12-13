@@ -1,0 +1,75 @@
+{
+  "endpoint": "profile",
+  "name": "プロフィール",
+  "type": "object",
+  "apiFields": [
+    {
+      "fieldId": "name",
+      "name": "氏名・英語表記",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "role",
+      "name": "肩書き",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "heroTitle",
+      "name": "Homeのメイン見出し",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "heroIntroduction",
+      "name": "Homeの紹介文",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "visionTitle",
+      "name": "Visionの見出し",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "visionBody",
+      "name": "Visionの本文",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "featuredPhotos",
+      "name": "トップ掲載写真",
+      "kind": "relationList",
+      "required": false,
+      "referencedApiEndpoint": "gallery"
+    },
+    {
+      "fieldId": "career",
+      "name": "略歴",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "contactEmail",
+      "name": "公開メールアドレス",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "linkedinUrl",
+      "name": "LinkedIn URL",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "xUrl",
+      "name": "X URL",
+      "kind": "text",
+      "required": false
+    }
+  ],
+  "customFields": []
+}
