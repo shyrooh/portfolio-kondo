@@ -23,19 +23,17 @@ const { report, previous, next } = Astro.props;
   </article>
 </BaseLayout>
 <style>
-  .article-heading { max-width: 1000px; margin: 40px auto 48px; }
+  .article-heading { margin: 40px auto 48px; }
   .article-heading h1, .article-heading > p { text-align:center; }
   h1 { font-size: clamp(30px, 4.5vw, 60px); line-height: 1.7; margin-block: 24px; }
-  figure { max-width: 1100px; margin-inline: auto; }
-  figure img { max-height: 650px; object-fit: cover; }
   figcaption { margin-top: 16px; }
   .next-links { margin-top:48px; }
-  .report-pagination { max-width:1000px; margin:64px auto 0; padding-top:32px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; overflow-wrap:anywhere; }
+  .report-pagination { margin:64px auto 0; padding-top:32px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; overflow-wrap:anywhere; }
   .report-pagination p { margin-bottom:12px; }
   .previous-report { grid-column:1; }
   .next-report { grid-column:2; text-align:right; }
   .report-pagination :global(a) { max-width:100%; }
   @media (max-width:700px) { .report-pagination { grid-template-columns:minmax(0,1fr); } .next-report { grid-column:1; } }
-  .article-body { margin-top: 64px; min-height: 160px; }
+  .article-body { max-width:none; margin-top: 64px; min-height: 160px; }
   @media (max-width: 600px) { .next-links { flex-direction: column; align-items: start; } }
 </style>
