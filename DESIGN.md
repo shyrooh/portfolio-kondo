@@ -345,7 +345,7 @@ Use an 840px desktop reading column with 18px Japanese body text and 16px body t
 
 4. *Inline link inside a body paragraph*: A 15–18px Copernicus body sentence in #e6e8df with a single word wrapped in #c9ad74 underline — color and underline are the only differentiators from the surrounding text.
 
-5. *Field photograph section*: Forest Dark canvas, a field photograph with its location and report caption, no shadow, max-width 800px, centered, with 80–120px of empty Forest Dark above and below.
+5. *Field photograph section*: Forest Dark canvas, a field photograph with its location and report caption, no shadow, aligned to the shared header/footer content width (up to 1200px), centered, with 80–120px of empty Forest Dark above and below.
 
 ## Editorial Direction
 
