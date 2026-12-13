@@ -1,18 +1,17 @@
 ---
 import type { GetStaticPaths } from "astro";
-import SampleArticleBody from "../../components/SampleArticleBody.astro";
 import NavigationLink from "../../components/NavigationLink.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { reports, type Report } from "../../data/reports";
-export const getStaticPaths = (() => reports.map(report => ({ params: { id: report.id }, props: { report } }))) satisfies GetStaticPaths;
+import { getCms, locationLabel, type Report } from "../../lib/microcms";
+export const getStaticPaths = (async () => (await getCms()).reports.map(report => ({ params: { id: report.id }, props: { report } }))) satisfies GetStaticPaths;
 interface Props { report: Report; }
 const { report } = Astro.props;
 ---
 <BaseLayout title={report.title}>
   <article class="wrap">
-    <header class="article-heading"><NavigationLink href="/reports/" label="Back to Reports" back compact /><h1 class="serif">{report.title}</h1><p class="meta">{report.country} / {report.regions.join(" / ")} / <time datetime={report.date.replaceAll(".", "-")}>{report.date}</time></p></header>
-    <figure><img src={report.image} alt={report.alt} width="1280" height="670" /><figcaption class="meta">{report.alt}</figcaption></figure>
-    <div class="article-body"><SampleArticleBody image={report.image} alt={report.alt} rich={report.id === "kharkiv-afternoon"} /></div>
+    <header class="article-heading"><NavigationLink href="/reports/" label="Back to Reports" back compact /><h1 class="serif">{report.title}</h1><p class="meta">{[report.category, locationLabel(report.locations)].filter(Boolean).join(" / ")} / <time datetime={report.publishedAt}>{report.date}</time></p></header>
+    {report.image && <figure><img src={report.image} alt={report.alt} width={report.width} height={report.height} />{report.caption && <figcaption class="meta">{report.caption}</figcaption>}</figure>}
+    <div class="article-body prose">{report.content ? <Fragment set:html={report.content} /> : <p>本文は準備中です。</p>}</div>
     <nav class="next-links" aria-label="記事の関連ページ"><NavigationLink href="/reports/" label="Back to Reports" back compact /></nav>
   </article>
 </BaseLayout>

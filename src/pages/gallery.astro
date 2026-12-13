@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import RegionFilter from "../components/RegionFilter.astro";
 import PhotoArchive from "../components/PhotoArchive.astro";
-import { regionGroups } from "../data/reports";
-import { gallery } from "../data/gallery";
+import { getCms } from "../lib/microcms";
+const { regionGroups, gallery } = await getCms();
 ---
 <BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><RegionFilter groups={regionGroups} label="写真" count={gallery.length} pageSize={6}><PhotoArchive photos={gallery} /></RegionFilter></div></BaseLayout>

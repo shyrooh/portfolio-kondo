@@ -35,8 +35,25 @@ function element(properties = {}) {
   };
 }
 
-function setup(pageSize = 0) {
-  const country = element({ value: "ウクライナ" });
+function setup(pageSize = 0, query = "") {
+  const browser = {
+    location: { href: `https://example.com/gallery/${query}` },
+    history: {
+      state: { index: 3, scrollX: 0, scrollY: 200 },
+      replaceState(state, _title, url) {
+        browser.history.state = state;
+        browser.location.href = String(url);
+      },
+    },
+  };
+  const country = element({
+    value: "ウクライナ",
+    options: [
+      element({ value: "" }),
+      element({ value: "ウクライナ" }),
+      element({ value: "別の国" }),
+    ],
+  });
   const region = element({
     value: "",
     options: [
@@ -58,9 +75,11 @@ function setup(pageSize = 0) {
   const items = Array.from({ length: 9 }, (_, index) =>
     element({
       dataset: {
-        country: index === 8 ? "別の国" : "ウクライナ",
-        regions: JSON.stringify([
-          index < 7 || index === 8 ? "ハルキウ" : "キーウ",
+        locations: JSON.stringify([
+          {
+            country: index === 8 ? "別の国" : "ウクライナ",
+            name: index < 7 || index === 8 ? "ハルキウ" : "キーウ",
+          },
         ]),
       },
     }),
@@ -93,6 +112,8 @@ function setup(pageSize = 0) {
     }).outputText,
     {
       HTMLElement: Element,
+      URL,
+      window: browser,
       document: { createElement: () => element() },
       customElements: {
         get() {},
@@ -104,6 +125,7 @@ function setup(pageSize = 0) {
   );
   new Component().connectedCallback();
   return {
+    browser,
     country,
     region,
     controls,
@@ -172,4 +194,33 @@ test("写真は6件ずつ表示し、条件を維持して移動、条件変更�
   assert.equal(ui.pagination.hidden, false);
   assert.equal(ui.previous.disabled, true);
   assert.equal(ui.next.disabled, true);
+});
+
+test("URLから国・地域・ページを復元し、条件変更をURLへ反映する", () => {
+  const ui = setup(6, "?country=ウクライナ&region=ハルキウ&page=2");
+  assert.equal(ui.region.value, "ハルキウ");
+  assert.equal(ui.items.filter((item) => !item.hidden).length, 1);
+  assert.equal(ui.pages.children[1].attributes["aria-current"], "page");
+  ui.region.value = "キーウ";
+  ui.region.change();
+  const url = new URL(ui.browser.location.href);
+  assert.equal(url.searchParams.get("region"), "キーウ");
+  assert.equal(url.searchParams.get("page"), null);
+});
+
+test("全件解除したURLを再読込しても全件を保ち、Astroの履歴状態を壊さない", () => {
+  const ui = setup(6);
+  ui.reset.click();
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("country"),
+    "",
+  );
+  const restored = setup(6, new URL(ui.browser.location.href).search);
+  assert.equal(restored.country.value, "");
+  assert.equal(restored.count.textContent, "9件の写真");
+  assert.deepEqual(ui.browser.history.state, {
+    index: 3,
+    scrollX: 0,
+    scrollY: 200,
+  });
 });
