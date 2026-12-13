@@ -1,0 +1,57 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "title",
+      "name": "写真のキャプション見出し",
+      "kind": "text",
+      "description": null,
+      "required": true,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "takenDate",
+      "name": "撮影時期",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "location",
+      "name": "撮影地",
+      "kind": "relationList",
+      "description": null,
+      "required": true,
+      "relationListCountLimitValidation": null,
+      "listViewFieldId": "DEFAULT",
+      "referencedApiEndpoint": "locations"
+    },
+    {
+      "fieldId": "photo",
+      "name": "写真",
+      "kind": "media",
+      "description": null,
+      "required": true,
+      "imageSizeValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "photoAlt",
+      "name": "写真の代替テキスト",
+      "kind": "text",
+      "description": null,
+      "required": true,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    }
+  ],
+  "customFields": []
+}

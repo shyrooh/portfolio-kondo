@@ -1,6 +1,6 @@
 # microCMSスキーマの管理
 
-無料Hobbyプランの最大5 APIに合わせ、ローカル定義を5 APIに整理しています。ロゴ表示は現行仕様にないため、専用APIもprofile内への統合も行いません。本番は3 APIのままで、追加・変更は未反映です。上限の根拠は [公式料金表](https://microcms.io/pricing)（2026-12-13確認）です。
+無料Hobbyプランの最大5 APIに合わせ、ローカル定義を5 APIに整理しています。ロゴ表示は現行仕様にないため、専用APIもprofile内への統合も行いません。PR #21をdevelopへマージ後、本番にgallery・profileを作成し、5 APIになりました。reportsの2項目追加とcategories.name必須化も管理画面から反映済みです。5 APIすべて本番とローカル定義の一致を確認しました。上限の根拠は [公式料金表](https://microcms.io/pricing)（2026-12-13確認）です。
 
 フィールドの機械可読な正本は `schemas/*.json`、表示上の意味は [microCMS設計](../docs/microcms.md) と [表示データの契約](../docs/data-contract.md) で管理します。先にローカルを変更し、差分を確認してから本番へ反映します。CMSで変更しただけではローカルの正本は更新されません。
 
@@ -39,19 +39,19 @@ node --env-file="$HOME/.codex/microcms-portfolio-kondo.env" scripts/cmsSchema.mj
 
 公式の[スキーマインポート](https://document.microcms.io/manual/export-and-import-api-schema)はAPI新規作成時の機能です。インポート用JSONは各定義の `apiFields` と `customFields` を使用し、API名・エンドポイント・形式は作成画面で別途指定します。既存APIの更新としてインポートできるとは扱いません。
 
-## 今回の反映候補（本番未反映）
+## 今回の反映状況（2026-12-13）
 
 | API | 変更 |
 | --- | --- |
-| reports | 任意の `eyecatchAlt`・`eyecatchCaption` を追加 |
-| categories | `name` を必須にする |
+| reports | 本番反映済み・ローカルと一致。任意の `eyecatchAlt`・`eyecatchCaption` を追加 |
+| categories | 本番反映済み・ローカルと一致。`name` は必須 |
 | locations | 現状維持 |
-| gallery | 写真用リストAPIを新設。`title`・`location`・`photo`・`photoAlt` は必須、`takenDate` は任意。現場メモの別枠は作らない |
-| profile | Homeの見出し・紹介文、氏名・肩書き・略歴、Visionの見出し・本文、Contactの3連絡先、トップ掲載写真を管理するオブジェクトAPIを新設。各項目は任意 |
+| gallery | 本番作成済み・ローカルと一致。写真用リストAPI。`title`・`location`・`photo`・`photoAlt` は必須、`takenDate` は任意。現場メモの別枠は作らない |
+| profile | 本番作成済み・ローカルと一致。Homeの見出し・紹介文、氏名・肩書き・略歴、Visionの見出し・本文、Contactの3連絡先、トップ掲載写真を管理するオブジェクトAPIを新設。各項目は任意 |
 
 既存 `reports.content` はフィールドID・本文・エディタ設定を維持します。旧設計の `body` はCMS側では作らず、設計書を `content` にそろえました。画面実装で使う本文モデルへの接続は今後のCMS取得実装で行います。既存記事・写真の分類や撮影時期を推測して埋めません。
 
-`reports.eyecatchAlt` は既存記事の保存を阻害しないよう任意で追加し、画像がある場合の必須チェックはCMS接続時の表示検証で扱います。新規Galleryでは `photoAlt` を必須にします。カテゴリ必須化の事前検証では公開3件に空の名前はありませんでした。下書き・公開終了コンテンツは未検証です。
+`reports.eyecatchAlt` は既存記事の保存を阻害しないよう任意で追加し、画像がある場合の必須チェックはCMS接続時の表示検証で扱います。新規Galleryでは `photoAlt` を必須にします。カテゴリ必須化の事前検証では公開3件に空の名前はありませんでした。管理APIでも全3件が公開済みで、下書き・公開終了レコードがないことを確認しました。
 
 サイト本体のCMS接続・コンテンツ登録・デザインキャンバスの修正は、このスキーマ管理の変更には含みません。API数は3から5へ増え、無料Hobbyプランの上限内に収まります。
 
@@ -62,7 +62,7 @@ node --env-file="$HOME/.codex/microcms-portfolio-kondo.env" scripts/cmsSchema.mj
 | 表示場所 | 必要なCMS情報 | 現状 |
 | --- | --- | --- |
 | HomeのHero・Reports一覧・記事詳細 | reports、locations、categories | 記事写真・見出し・場所・公開日は固定データ。本文はサンプル。カテゴリ参照はCMS側に存在するが画面は未接続 |
-| Gallery・Homeの写真スライド | gallery、profile.featuredPhotos、locations | Galleryの固定データは記事と分離済み。選択写真の順序も固定。CMS側のgallery・profileは未作成。Homeコピー用heroTitle・heroIntroductionも追加設計 |
+| Gallery・Homeの写真スライド | gallery、profile.featuredPhotos、locations | Galleryの固定データは記事と分離済み。選択写真の順序も固定。CMS側のgallery・profileは作成済みで、コンテンツ登録・画面接続は未実施。Homeコピー用heroTitle・heroIntroductionも追加設計 |
 | About | profile.name・role・career | デザインは氏名・肩書き・略歴のみ。portraitを除去し、careerはテキストエリアに変更。CMS未接続 |
 | Vision | profileのVision項目 | デザインは見出し＋本文。旧設計の独立導入・原則・画像項目を除去し、visionTitleを追加。本文はテキストエリアで段落管理 |
 | Contact | profile.contactEmail・linkedinUrl・xUrl | Email・LinkedIn・Xの見本行のみで、実値・リンクは未設定。未入力項目を隠す本番処理は未実装 |
@@ -80,3 +80,5 @@ API定義を反映するだけでは、画面の固定データや仮原稿は�
 - profile.contactNote：Contactは3連絡先のみ。
 
 本番に存在するフィールドを削除したものではありません。これらは未反映のローカル案から除外しました。記事の既存contentとその設定・データは維持します。保存済みキャンバスのreports.bodyという古いcontextは、設計書でcontentとの対応を記録しただけで、キャンバスを直接書き換えてはいません。
+
+本番反映後の検証：スキーマ比較は全5 APIで差分なし（終了コード0）、既存reportsは1件・categoriesは3件をHTTP 200で取得しました。コンテンツ本文・カテゴリ値の変更や新規コンテンツの登録は行っていません。

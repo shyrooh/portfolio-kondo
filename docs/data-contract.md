@@ -5,7 +5,7 @@
 ## 今回の反映範囲
 
 - 保存済みdesign.penの表示箇所に合わせ、ローカルのCMS定義と設計書を修正する。
-- キャンバスと本番CMS、サイトの表示コードは変更しない。CMS接続も未実装。
+- キャンバスとサイトの表示コードは変更しない。ローカル定義のPR #21マージ後に本番スキーマを反映し、全5 APIの一致を確認済み。画面とCMSの接続は未実装。
 - 画像・原稿・分類・撮影時期を創作しない。空状態と確認用サンプルを区別する。
 - デザインの保存構造は確認済みだが、pen.dev MCPの利用制限によりレンダリングでの目視比較は未実施。
 
@@ -29,8 +29,8 @@ Heroの見出し・紹介文が未入力のときに新たなコピーを生成�
 | --- | --- | --- |
 | 見出し | `reports.title` | 記事タイトルを表示。連載名を別途作らない |
 | 写真 | `reports.eyecatch` | 写真と取材地を対応させる |
-| 写真の代替テキスト | `reports.eyecatchAlt` | 今回の追加設計。確認済みの写真説明を登録する |
-| 写真説明 | `reports.eyecatchCaption` | 今回の追加設計。未入力なら省略する |
+| 写真の代替テキスト | `reports.eyecatchAlt` | CMS項目登録済み。確認済みの写真説明を登録する |
+| 写真説明 | `reports.eyecatchCaption` | CMS項目登録済み。未入力なら省略する |
 | カテゴリ | `reports.category.name` | 参照先が登録され、当該記事への割当が確認できた場合のみ表示 |
 | 国・都市 | `reports.location[].country` / `.name` | 複数参照を国ごとにまとめ、重複表示を避ける |
 | 公開日 | `reports.publishedAt` | CMS標準日時。写真の撮影時期には使わない |
@@ -51,8 +51,8 @@ Saltivkaはハルキウの地区です。取材地参照はハルキウとし、
 | 短い写真説明 | `gallery.title` | 写真のキャプション見出し。記事タイトルを自動転用しない |
 | 撮影地 | `gallery.location[].country` / `.name` | 記事と同じlocationsを参照する |
 | 撮影時期 | `gallery.takenDate` | 未確認なら省略。公開日・ファイル名・連載番号から補わない |
-| 写真の代替テキスト | `gallery.photoAlt` | 今回の追加設計。確認済みの説明を登録する |
-| トップ掲載写真と順序 | `profile.featuredPhotos` → `gallery` | 今回の追加設計。公開済み項目を選択順に表示。未選択ならスライドを省略 |
+| 写真の代替テキスト | `gallery.photoAlt` | CMS項目登録済み。確認済みの説明を登録する |
+| トップ掲載写真と順序 | `profile.featuredPhotos` → `gallery` | CMS項目登録済み。公開済み項目を選択順に表示。未選択ならスライドを省略 |
 
 トップスライドでは写真下の左に撮影地、右に確認済みの撮影年月日（`gallery.takenDate`）を表示し、`gallery.title` の説明文は表示しません。代替テキストは維持します。撮影日が未確認なら右側は空欄とし、記事公開日で代用しません。年月・季節のみが確認できる場合はその精度を保ち、日付を補いません。Gallery一覧の説明表示はこの変更の対象外です。
 
@@ -82,7 +82,7 @@ Galleryには記事参照フィールドがありません。写真ごとの「R
 
 ### Contact
 
-- 案内文の表示枠はないためcontactNoteは設けない。連絡先は追加設計の `profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl` を使います。3項目とも実値は未提供、CMS登録・コード接続も未実装です。
+- 案内文の表示枠はないためcontactNoteは設けない。連絡先は追加設計の `profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl` を使います。3項目のCMSフィールドは登録済みですが、実値は未提供でコード接続は未実装です。
 - ユーザー依頼によりキャンバスにEmail・LinkedIn・Xの3行を配置しています。未設定という制作注記は画面から除き、リンク先がないことは非表示のcontextと本書で管理します。未設定状態はリンク・キーボード操作の対象にせず、仮アドレスや推測したアカウントを入れません。
 - 本番では確認済みの連絡先のみリンク化し、未入力の項目は省略します。全件未入力なら「連絡先は準備中です。」を表示します。Emailは`mailto:`、SNSは確認したHTTPSプロフィールURLを使います。依頼文・問い合わせフォーム・共通のBack to Home以外の別ページCTAは追加しません。
 
@@ -104,7 +104,7 @@ Galleryには記事参照フィールドがありません。写真ごとの「R
 
 - Hero写真とその場所：最新記事の `eyecatch` と `location`。Heroの案内は `/vision/` への通常リンク。
 - Visionの見出し・本文：`profile.visionTitle` / `profile.visionBody`。見出しと段落以外の原則・専用画像・独立導入は設けない。正式原稿は未提供。
-- 略歴：`profile.career`（テキストエリア）。肖像枠・年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMS未登録）。未確認の連絡先や実績を作らない。
+- 略歴：`profile.career`（テキストエリア）。肖像枠・年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
 - 掲載媒体・支援企業のロゴ表示は現行仕様に含めない。ロゴ用APIやprofile内のロゴ項目は設けない。
 - 国・地域の候補：公開済み `locations`。国を選んでからその国の都市を選ぶ。トップには絞り込みを置かない。
 
