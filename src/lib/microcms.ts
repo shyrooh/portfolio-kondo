@@ -1,0 +1,340 @@
+import sanitizeHtml from "sanitize-html";
+
+type RecordValue = Record<string, unknown>;
+export type Location = { id: string; name: string; country: string };
+export type Photo = {
+  id: string;
+  title: string;
+  photo: string;
+  photoAlt: string;
+  width: number;
+  height: number;
+  takenDate: string;
+  locations: Location[];
+};
+export type Report = {
+  id: string;
+  title: string;
+  publishedAt: string;
+  date: string;
+  image: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  category: string;
+  locations: Location[];
+  content: string;
+};
+const record = (value: unknown): RecordValue => {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("CMS: expected an object");
+  return value as RecordValue;
+};
+const text = (value: unknown, required = false): string => {
+  if (value == null && !required) return "";
+  if (typeof value !== "string" || (required && !value.trim()))
+    throw new Error("CMS: invalid text field");
+  return value;
+};
+const id = (value: unknown) => {
+  const result = text(value, true);
+  if (!/^[a-zA-Z0-9_-]+$/.test(result))
+    throw new Error("CMS: invalid content ID");
+  return result;
+};
+const array = (value: unknown): unknown[] => {
+  if (!Array.isArray(value)) throw new Error("CMS: expected an array");
+  return value;
+};
+const references = (value: unknown) =>
+  value == null
+    ? []
+    : array(value)
+        .filter((v) => v != null)
+        .map((v) => id(record(v).id));
+function imageUrl(value: string) {
+  if (!URL.canParse(value)) return value;
+  const url = new URL(value);
+  if (url.hostname === "images.microcms-assets.io") {
+    url.searchParams.set("w", "1600");
+    url.searchParams.set("fit", "max");
+  }
+  return url.href;
+}
+const media = (value: unknown) => {
+  if (value == null) return { url: "", width: 0, height: 0 };
+  const item = record(value);
+  const url = new URL(text(item.url, true));
+  if (url.protocol !== "https:")
+    throw new Error("CMS: image URL must be HTTPS");
+  const dimension = (v: unknown) => {
+    if (typeof v !== "number" || !Number.isInteger(v) || v <= 0)
+      throw new Error("CMS: invalid image dimensions");
+    return v;
+  };
+  return {
+    url: imageUrl(url.href),
+    width: dimension(item.width),
+    height: dimension(item.height),
+  };
+};
+export function sanitizeContent(html: string) {
+  return sanitizeHtml(html, {
+    allowedTags: [
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "p",
+      "br",
+      "strong",
+      "b",
+      "u",
+      "s",
+      "del",
+      "a",
+      "img",
+      "figure",
+      "figcaption",
+      "blockquote",
+      "ul",
+      "ol",
+      "li",
+      "table",
+      "caption",
+      "thead",
+      "tbody",
+      "tfoot",
+      "tr",
+      "th",
+      "td",
+      "hr",
+      "pre",
+      "code",
+      "span",
+    ],
+    allowedAttributes: {
+      a: ["href", "title"],
+      table: ["tabindex", "aria-label"],
+      pre: ["tabindex", "aria-label"],
+      img: ["src", "alt", "width", "height", "loading"],
+      th: ["colspan", "rowspan", "scope"],
+      td: ["colspan", "rowspan"],
+    },
+    allowedSchemes: ["https", "http", "mailto"],
+    allowedSchemesByTag: { img: ["https"] },
+    allowProtocolRelative: false,
+    transformTags: {
+      h1: "h2",
+      img: (_tagName, attributes) => ({
+        tagName: "img",
+        attribs: {
+          ...attributes,
+          src: imageUrl(attributes.src ?? ""),
+          loading: "lazy",
+        },
+      }),
+      table: sanitizeHtml.simpleTransform("table", {
+        tabindex: "0",
+        "aria-label": "表（横にスクロールできます）",
+      }),
+      pre: sanitizeHtml.simpleTransform("pre", {
+        tabindex: "0",
+        "aria-label": "コード（横にスクロールできます）",
+      }),
+    },
+  });
+}
+export const locationLabel = (locations: Location[]) =>
+  [...new Set(locations.map((v) => v.country))]
+    .map(
+      (country) =>
+        `${country} / ${locations
+          .filter((v) => v.country === country)
+          .map((v) => v.name)
+          .join(" / ")}`,
+    )
+    .join(" / ");
+export function contactLinks(profile: Record<string, string>) {
+  const links: { label: string; href: string }[] = [];
+  if (profile.contactEmail) {
+    if (!/^[^\s<>@?&#]+@[^\s<>@?&#]+\.[^\s<>@?&#]+$/.test(profile.contactEmail))
+      throw new Error("CMS: invalid contact email");
+    links.push({ label: "Email", href: `mailto:${profile.contactEmail}` });
+  }
+  for (const [field, label] of [
+    ["linkedinUrl", "LinkedIn"],
+    ["xUrl", "X"],
+  ]) {
+    if (!profile[field]) continue;
+    const url = new URL(profile[field]);
+    if (url.protocol !== "https:" || url.username || url.password)
+      throw new Error(`CMS: invalid ${field}`);
+    links.push({ label, href: url.href });
+  }
+  return links;
+}
+export async function loadCms(
+  env: Record<string, string | undefined> = process.env,
+  request: typeof fetch = fetch,
+) {
+  const service = env.MICROCMS_SERVICE_DOMAIN ?? env.SERVICE_ID;
+  const key = env.MICROCMS_API_KEY ?? env.CONTENTS_API_KEY;
+  if (!service || !/^[a-z0-9-]+$/.test(service) || !key)
+    throw new Error(
+      "CMS: set MICROCMS_SERVICE_DOMAIN and MICROCMS_API_KEY (1Password: SERVICE_ID / CONTENTS_API_KEY)",
+    );
+  const headers = { "X-MICROCMS-API-KEY": key };
+  async function get(endpoint: string, query = "") {
+    const response = await request(
+      `https://${service}.microcms.io/api/v1/${endpoint}${query}`,
+      {
+        headers,
+        signal: AbortSignal.timeout(30000),
+      },
+    );
+    // An uncreated/unpublished profile has no public object yet.
+    if (endpoint === "profile" && response.status === 404) return {};
+    if (!response.ok)
+      throw new Error(`CMS ${endpoint}: HTTP ${response.status}`);
+    return record(await response.json());
+  }
+  async function list(endpoint: string) {
+    const items: RecordValue[] = [];
+    let total: number | undefined;
+    do {
+      const data = await get(
+        endpoint,
+        `?limit=100&offset=${items.length}&depth=0&orders=id`,
+      );
+      if (
+        typeof data.totalCount !== "number" ||
+        !Number.isInteger(data.totalCount) ||
+        data.totalCount < 0 ||
+        data.offset !== items.length ||
+        (total !== undefined && data.totalCount !== total)
+      )
+        throw new Error(`CMS ${endpoint}: inconsistent pagination; rebuild`);
+      total = data.totalCount;
+      const page = array(data.contents).map(record);
+      if (
+        (!page.length && items.length < total) ||
+        items.length + page.length > total
+      )
+        throw new Error(`CMS ${endpoint}: incomplete page`);
+      items.push(...page);
+    } while (items.length < total);
+    if (new Set(items.map((v) => id(v.id))).size !== items.length)
+      throw new Error(`CMS ${endpoint}: duplicate IDs`);
+    return items;
+  }
+  const [rawReports, rawGallery, rawLocations, rawCategories, rawProfile] =
+    await Promise.all([
+      list("reports"),
+      list("gallery"),
+      list("locations"),
+      list("categories"),
+      get("profile", "?depth=0"),
+    ]);
+  const locations = rawLocations.map((v) => ({
+    id: id(v.id),
+    name: text(v.name, true),
+    country: text(v.country, true),
+  }));
+  const categories = new Map(
+    rawCategories.map((v) => [id(v.id), text(v.name, true)]),
+  );
+  const resolveLocations = (value: unknown) =>
+    references(value).flatMap((ref) => locations.filter((v) => v.id === ref));
+  const gallery: Photo[] = rawGallery.map((v) => {
+    const image = media(v.photo);
+    if (!image.url) throw new Error("CMS gallery: missing photo");
+    return {
+      id: id(v.id),
+      title: text(v.title, true),
+      photo: image.url,
+      photoAlt: text(v.photoAlt, true),
+      width: image.width,
+      height: image.height,
+      takenDate: text(v.takenDate),
+      locations: resolveLocations(v.location),
+    };
+  });
+  const reports: Report[] = rawReports
+    .map((v) => {
+      const publishedAt = text(v.publishedAt, true);
+      if (!Number.isFinite(Date.parse(publishedAt)))
+        throw new Error("CMS reports: invalid publication date");
+      const image = media(v.eyecatch);
+      return {
+        id: id(v.id),
+        title: text(v.title, true),
+        publishedAt,
+        date: new Intl.DateTimeFormat("ja-JP", {
+          timeZone: "Asia/Tokyo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        })
+          .format(new Date(publishedAt))
+          .replaceAll("/", "."),
+        image: image.url,
+        width: image.width,
+        height: image.height,
+        alt: text(v.eyecatchAlt),
+        caption: text(v.eyecatchCaption),
+        category: v.category
+          ? (categories.get(id(record(v.category).id)) ?? "")
+          : "",
+        locations: resolveLocations(v.location),
+        content: sanitizeContent(text(v.content)),
+      };
+    })
+    .sort(
+      (a, b) =>
+        Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
+        a.id.localeCompare(b.id),
+    );
+  const profile = Object.fromEntries(
+    [
+      "name",
+      "role",
+      "heroTitle",
+      "heroIntroduction",
+      "visionTitle",
+      "visionBody",
+      "career",
+      "contactEmail",
+      "linkedinUrl",
+      "xUrl",
+    ].map((field) => [field, text(rawProfile[field])]),
+  );
+  const featuredPhotos = references(rawProfile.featuredPhotos).flatMap((ref) =>
+    gallery.filter((v) => v.id === ref),
+  );
+  const regionGroups = [...new Set(locations.map((v) => v.country))].map(
+    (country) => ({
+      country,
+      regions: [
+        ...new Set(
+          locations.filter((v) => v.country === country).map((v) => v.name),
+        ),
+      ],
+    }),
+  );
+  return {
+    reports,
+    gallery,
+    locations,
+    categories,
+    profile,
+    featuredPhotos,
+    regionGroups,
+    contacts: contactLinks(profile),
+  };
+}
+let cms: ReturnType<typeof loadCms> | undefined;
+export const getCms = () =>
+  import.meta.env.DEV ? loadCms() : (cms ??= loadCms());

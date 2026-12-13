@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
+import { getCms } from "../lib/microcms";
+const { profile } = await getCms();
 ---
-<BaseLayout title="Vision"><div class="wrap"><PageHeading title="Vision" /><!-- Design-only sample, not an approved personal statement. -->
-<section class="vision-copy prose"><h2>日常の景色から、<br />その場所の今を考える。</h2><p>遠い場所で起きている出来事も、そこに暮らす人にとっては日々の生活の一部です。通りを歩く人、公園で遊ぶ子ども、いつもの店先。大きなニュースの傍らにある小さな風景にも、その場所を知る手がかりがあります。</p><p>写真に写る一つの場面には、画面の外へと続く時間があります。その前に何があり、その後に何が続くのか。風景の細部から背景をたどることで、遠くにある日常を、少し身近なものとして考えることができます。</p></section></div></BaseLayout>
+<BaseLayout title="Vision"><div class="wrap"><PageHeading title="Vision" /><section class="vision-copy prose">{profile.visionTitle && <h2>{profile.visionTitle}</h2>}{profile.visionBody ? profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>) : <p>本文は準備中です。</p>}</section></div></BaseLayout>
 
-<style>.vision-copy h2 { text-align:center; margin-top:0; margin-bottom:40px; font-size:36px; } @media(max-width:700px) { .vision-copy h2 { font-size:24px; } }</style>
+<style>.vision-copy :is(h2,p) { white-space:pre-line; } .vision-copy h2 { text-align:center; margin-top:0; margin-bottom:40px; font-size:36px; } @media(max-width:700px) { .vision-copy h2 { font-size:24px; } }</style>

@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeading from "../../components/PageHeading.astro";
 import RegionFilter from "../../components/RegionFilter.astro";
 import ReportList from "../../components/ReportList.astro";
-import { regionGroups } from "../../data/reports";
-import { reports } from "../../data/reports";
+import { getCms } from "../../lib/microcms";
+const { regionGroups, reports } = await getCms();
 ---
 <BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" /><RegionFilter groups={regionGroups} label="レポート" count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>

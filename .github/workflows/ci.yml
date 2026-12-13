@@ -26,4 +26,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build with published CMS data (when credentials are configured)
+        env:
+          MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
+          MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
+        run: |
+          if [ -n "$MICROCMS_SERVICE_DOMAIN" ] && [ -n "$MICROCMS_API_KEY" ]; then
+            pnpm build
+          else
+            echo "::notice::CMS credentials unavailable; live build skipped. Typecheck and tests ran above."
+          fi

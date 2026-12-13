@@ -348,6 +348,9 @@ body:has(dialog[open]) {
   overflow-x: auto;
 }
 .prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
   width: 100%;
   border-collapse: collapse;
 }

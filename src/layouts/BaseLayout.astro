@@ -2,6 +2,9 @@
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import NavigationLink from "../components/NavigationLink.astro";
+import { getCms } from "../lib/microcms";
+const { profile } = await getCms();
+const siteName = profile.name || "RYOSUKE KONDO";
 interface Props { title?: string; description?: string; }
 const { title, description = "RYOSUKE KONDO。ウクライナの戦争と戦時下の暮らしを伝える、取材の記録。" } = Astro.props;
 const navigation = [["Vision", "/vision/"], ["Reports", "/reports/"], ["Gallery", "/gallery/"], ["About", "/about/"], ["Contact", "/contact/"]];
@@ -13,20 +16,20 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === hr
 <ClientRouter />
 <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" /><meta name="description" content={description} />
-<title>{title ? `${title} | RYOSUKE KONDO` : "RYOSUKE KONDO | Journalist"}</title>
+<title>{title ? `${title} | ${siteName}` : [siteName, profile.role].filter(Boolean).join(" | ")}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="identity" href="/">RYOSUKE KONDO</a>
+<a class="identity" href="/">{siteName}</a>
 <nav class="desktop-nav" aria-label="メインナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav>
 <button class="menu-toggle icon-button" type="button" aria-label="メニューを開く" aria-controls="mobile-menu" aria-expanded="false"><span aria-hidden="true">☰</span></button>
 </div></header>
-<dialog id="mobile-menu"><div class="wrap menu-header"><a class="identity" href="/">RYOSUKE KONDO</a><button class="icon-button menu-close" aria-label="メニューを閉じる" type="button">×</button></div><nav class="wrap" aria-label="モバイルナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav></dialog>
+<dialog id="mobile-menu"><div class="wrap menu-header"><a class="identity" href="/">{siteName}</a><button class="icon-button menu-close" aria-label="メニューを閉じる" type="button">×</button></div><nav class="wrap" aria-label="モバイルナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav></dialog>
 <main id="main"><slot />{navigation.some(([, href]) => isCurrent(href!)) && <nav class="wrap page-return" aria-label="ホームへ戻る"><NavigationLink href="/" label="Back to Home" back /></nav>}</main>
-<footer class="site-footer wrap"><span>© {new Date().getFullYear()} RYOSUKE KONDO</span><nav aria-label="フッターナビゲーション">{navigation.map(([label, href]) => <a href={href}>{label}</a>)}</nav></footer>
+<footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><nav aria-label="フッターナビゲーション">{navigation.map(([label, href]) => <a href={href}>{label}</a>)}</nav></footer>
 <script>
 document.addEventListener("astro:page-load", () => {
 const menu = document.querySelector<HTMLDialogElement>("#mobile-menu");
