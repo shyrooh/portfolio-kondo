@@ -71,9 +71,10 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
             if (number === page) button.setAttribute("aria-current", "page");
             button.addEventListener("click", () => { page = number; render(true); });
             pages.append(button);
-            if (focusPage && number === page) button.focus();
+            if (focusPage && number === page) button.focus({ preventScroll: true });
           }
         }
+        if (focusPage) window.scrollTo({ top: 0, behavior: "instant" });
       };
       if (pagination) {
         const resizePagination = () => render();
@@ -94,8 +95,8 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       country.addEventListener("change", changeCountry);
       region.addEventListener("change", () => { page = 1; render(); });
       this.querySelector<HTMLButtonElement>("[data-reset]")?.addEventListener("click", () => { country.value = ""; changeCountry(); });
-      previous?.addEventListener("click", () => { page--; render(); });
-      next?.addEventListener("click", () => { page++; render(); });
+      previous?.addEventListener("click", () => { page--; render(true); });
+      next?.addEventListener("click", () => { page++; render(true); });
       const initialRegion = url.searchParams.get("region");
       const initialPage = Number(url.searchParams.get("page"));
       controls.hidden = false;

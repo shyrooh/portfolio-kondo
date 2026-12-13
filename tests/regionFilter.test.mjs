@@ -46,6 +46,10 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
     },
   };
   const browser = {
+    scrollTop: 500,
+    scrollTo(options) {
+      this.scrollTop = options.top;
+    },
     matchMedia: () => media,
     location: { href: `https://example.com/gallery/${query}` },
     history: {
@@ -205,6 +209,24 @@ test("写真は6件ずつ表示し、条件を維持して移動、条件変更�
   assert.equal(ui.pagination.hidden, false);
   assert.equal(ui.previous.disabled, true);
   assert.equal(ui.next.disabled, true);
+});
+
+test("ページ番号・前後のページへの移動で上端に戻り、初期表示や絞り込みでは戻らない", () => {
+  const ui = setup(6);
+  assert.equal(ui.browser.scrollTop, 500);
+  for (const navigate of [
+    () => ui.next.click(),
+    () => ui.previous.click(),
+    () => ui.pages.children[1].click(),
+  ]) {
+    ui.browser.scrollTop = 500;
+    navigate();
+    assert.equal(ui.browser.scrollTop, 0);
+  }
+  ui.browser.scrollTop = 500;
+  ui.region.value = "ハルキウ";
+  ui.region.change();
+  assert.equal(ui.browser.scrollTop, 500);
 });
 
 test("URLから国・地域・ページを復元し、条件変更をURLへ反映する", () => {
