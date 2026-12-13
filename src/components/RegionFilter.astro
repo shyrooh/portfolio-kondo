@@ -15,6 +15,8 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
 </region-filter>
 <script>
   class RegionFilter extends HTMLElement {
+    private cleanupPagination?: () => void;
+    disconnectedCallback() { this.cleanupPagination?.(); }
     connectedCallback() {
       const controls = this.querySelector<HTMLElement>(".region-controls");
       const country = this.querySelector<HTMLSelectElement>("[data-country-select]");
@@ -31,6 +33,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       const url = new URL(window.location.href);
       const selectedCountry = url.searchParams.get("country");
       if (selectedCountry !== null && [...country.options].some(option => option.value === selectedCountry)) country.value = selectedCountry;
+      const paginationMedia = window.matchMedia("(max-width: 700px)");
       let page = 1;
       const render = (focusPage = false) => {
         const matches = items.filter(entry => (!country.value || entry.locations.some(location => location.country === country.value && (!region.value || location.name === region.value))));
@@ -49,7 +52,18 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
           previous.disabled = page === 1;
           next.disabled = page >= pageCount;
           pages.replaceChildren();
+          const radius = paginationMedia.matches ? 0 : 1;
+          let lastNumber = 0;
           for (let number = 1; number <= pageCount; number++) {
+            if (number !== 1 && number !== pageCount && Math.abs(number - page) > radius) continue;
+            if (lastNumber && number - lastNumber > 1) {
+              const gap = document.createElement("span");
+              gap.className = "pagination-gap";
+              gap.textContent = "…";
+              gap.setAttribute("aria-hidden", "true");
+              pages.append(gap);
+            }
+            lastNumber = number;
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = String(number);
@@ -61,6 +75,11 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
           }
         }
       };
+      if (pagination) {
+        const resizePagination = () => render();
+        paginationMedia.addEventListener("change", resizePagination);
+        this.cleanupPagination = () => paginationMedia.removeEventListener("change", resizePagination);
+      }
       const changeCountry = () => {
         region.value = "";
         region.disabled = !country.value;
@@ -101,10 +120,11 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   button:hover:not(:disabled) { color: var(--accent); }
   button:disabled { opacity: .35; cursor: default; }
   .reset-filter { margin-top: 16px; padding: 0; text-decoration: underline; text-underline-offset: 5px; }
-  .pagination, .pagination span { display: flex; justify-content: center; gap: 8px; }
-  .pagination { margin-top: 48px; flex-wrap:wrap; } .pagination span { flex-wrap:wrap; }
+  .pagination, .pagination [data-pages] { display: flex; justify-content: center; gap: 8px; }
+  .pagination { margin-top: 48px; }
+  .pagination :global(.pagination-gap) { display:inline-flex; align-items:center; justify-content:center; min-width:12px; }
   .pagination :global(button[aria-current="page"]) { background: var(--ink); color: var(--bg); }
   .pagination :global(button) { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   .pagination :global(button:hover:not(:disabled)) { background: var(--accent); color: var(--bg); }
-  @media (max-width: 700px) { .region-controls { flex-direction: column; gap: 24px; } label { width: 100%; } .pagination { margin-top: 32px; } }
+  @media (max-width: 700px) { .region-controls { flex-direction: column; gap: 24px; } label { width: 100%; } .pagination { margin-top: 32px; } .pagination, .pagination [data-pages] { gap:4px; } }
 </style>

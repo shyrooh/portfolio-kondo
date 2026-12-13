@@ -35,8 +35,18 @@ function element(properties = {}) {
   };
 }
 
-function setup(pageSize = 0, query = "") {
+function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
+  const media = {
+    matches: narrow,
+    addEventListener(_event, listener) {
+      this.change = listener;
+    },
+    removeEventListener() {
+      this.change = undefined;
+    },
+  };
   const browser = {
+    matchMedia: () => media,
     location: { href: `https://example.com/gallery/${query}` },
     history: {
       state: { index: 3, scrollX: 0, scrollY: 200 },
@@ -72,7 +82,7 @@ function setup(pageSize = 0, query = "") {
   const previous = element();
   const next = element();
   const reset = element();
-  const items = Array.from({ length: 9 }, (_, index) =>
+  const items = Array.from({ length: itemCount }, (_, index) =>
     element({
       dataset: {
         locations: JSON.stringify([
@@ -126,6 +136,7 @@ function setup(pageSize = 0, query = "") {
   new Component().connectedCallback();
   return {
     browser,
+    media,
     country,
     region,
     controls,
@@ -223,4 +234,24 @@ test("全件解除したURLを再読込しても全件を保ち、Astroの履歴
     scrollX: 0,
     scrollY: 200,
   });
+});
+
+test("30ページでも先頭・末尾・現在前後を残して省略し、SPは現在ページだけを中央に残す", () => {
+  const labels = (ui) => ui.pages.children.map((child) => child.textContent);
+  const first = setup(6, "?country=", 176);
+  assert.deepEqual(labels(first), ["1", "2", "…", "30"]);
+  const middle = setup(6, "?country=&page=15", 176);
+  assert.deepEqual(labels(middle), ["1", "…", "14", "15", "16", "…", "30"]);
+  assert.equal(middle.pages.children[1].attributes["aria-hidden"], "true");
+  middle.pages.children.at(-1).click();
+  assert.deepEqual(labels(middle), ["1", "…", "29", "30"]);
+  assert.equal(middle.next.disabled, true);
+  assert.equal(middle.pages.children.at(-1).focused, true);
+  middle.media.matches = true;
+  middle.media.change();
+  assert.deepEqual(labels(middle), ["1", "…", "30"]);
+  const mobile = setup(6, "?country=&page=15", 176, true);
+  assert.deepEqual(labels(mobile), ["1", "…", "15", "…", "30"]);
+  mobile.next.click();
+  assert.deepEqual(labels(mobile), ["1", "…", "16", "…", "30"]);
 });
