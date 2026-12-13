@@ -122,7 +122,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   .reset-filter { margin-top: 16px; padding: 0; text-decoration: underline; text-underline-offset: 5px; }
   .pagination, .pagination [data-pages] { display: flex; justify-content: center; gap: 8px; }
   .pagination { margin-top: 48px; }
-  .pagination :global(.pagination-gap) { display:inline-flex; align-items:center; justify-content:center; min-width:12px; }
+  .pagination :global(.pagination-gap) { display:inline-flex; align-items:center; justify-content:center; width:12px; flex:0 0 12px; font-size:12px; }
   .pagination :global(button[aria-current="page"]) { background: var(--ink); color: var(--bg); }
   .pagination :global(button) { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   .pagination :global(button:hover:not(:disabled)) { background: var(--accent); color: var(--bg); }
