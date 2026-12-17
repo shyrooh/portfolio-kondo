@@ -69,6 +69,18 @@
       "name": "X URL",
       "kind": "text",
       "required": false
+    },
+    {
+      "fieldId": "portrait",
+      "name": "人物写真",
+      "kind": "media",
+      "required": false
+    },
+    {
+      "fieldId": "portraitAlt",
+      "name": "人物写真の代替テキスト",
+      "kind": "text",
+      "required": false
     }
   ],
   "customFields": []

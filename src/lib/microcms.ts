@@ -297,6 +297,8 @@ export async function loadCms(
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
     );
+  const portrait = media(rawProfile.portrait);
+  const portraitAlt = text(rawProfile.portraitAlt, Boolean(portrait.url));
   const profile = Object.fromEntries(
     [
       "name",
@@ -330,6 +332,7 @@ export async function loadCms(
     locations,
     categories,
     profile,
+    portrait: { ...portrait, alt: portraitAlt },
     featuredPhotos,
     regionGroups,
     contacts: contactLinks(profile),

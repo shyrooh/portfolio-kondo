@@ -77,6 +77,8 @@ Galleryには記事参照フィールドがありません。写真ごとの「R
 
 ### About
 
+- 人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`から取得します。氏名と略歴の間に最大幅400px・自然な縦横比で表示し、SPは画面幅に収めます。写真未登録なら枠ごと省略し、写真がある場合の代替テキスト未入力・不正な画像URL・寸法はビルドエラーにします。ローカル実装と本番CMSの2項目追加は完了し、全5 APIの定義一致を確認しました。写真登録・デプロイ・キャンバス反映は未実施です。差し替え後は公開と再ビルドが必要です。
+
 - `profile.name`・`role`・`career` に対応する確認済みの氏名・肩書き・略歴を表示します。現在の見本は既存の紹介文・経歴情報を使用します。肩書きはユーザー指定で英語の「Journalist」と表示し、欧文本文用の標準セリフ体を使用します。CMSの公開値へ接続済みです。
 - 同じ経歴を段落と年表の両方に繰り返しません。未確認のキャッチコピー、肖像、実績・受賞歴や追加CTAは加えません。
 
@@ -104,7 +106,7 @@ Galleryには記事参照フィールドがありません。写真ごとの「R
 
 - Hero写真とその場所：最新記事の `eyecatch` と `location`。Heroの案内は `/vision/` への通常リンク。
 - Visionの見出し・本文：`profile.visionTitle` / `profile.visionBody`。見出しと段落以外の原則・専用画像・独立導入は設けない。正式原稿は未提供。
-- 略歴：`profile.career`（テキストエリア）。肖像枠・年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
+- 略歴：`profile.career`（テキストエリア）。人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`。年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
 - 掲載媒体・支援企業のロゴ表示は現行仕様に含めない。ロゴ用APIやprofile内のロゴ項目は設けない。
 - 国・地域の候補：公開済み `locations`。国を選んでからその国の都市を選ぶ。トップには絞り込みを置かない。
 
