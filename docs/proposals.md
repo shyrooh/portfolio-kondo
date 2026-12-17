@@ -77,3 +77,12 @@ Direct Uploadのプロジェクトを後からGit連携方式へ変更するこ�
 
 
 2026-12-13追記：上記は比較提案時の履歴です。現行デザインはGallery・Contactを含む主要6ページで、連載名・媒体ロゴ・肖像・Visionの3原則は含めません。現在の設計は `DESIGN.md` と `docs/data-contract.md` を参照してください。
+
+## 2026-12-18の人物写真対応
+
+- ソースコミット: `d8665d5`（`feature/about-portrait`）
+- 公開URL: https://portfolio-kondo-proposals.pages.dev/about/
+- 固定URL: https://6e71e80a.portfolio-kondo-proposals.pages.dev/about/
+- profileの人物写真・代替テキストを取得する実装をデプロイしました。写真未登録のため写真部分は非表示です。写真登録・公開後は再ビルドと再デプロイが必要です。
+- テスト19件・Lint・整形検査・型検査・公開CMS取得ビルドが成功。公開主要6ページのHTTP 200とAboutのHTMLが今回のビルドと一致することを確認しました。
+- 写真入りのPC/SP表示とキャンバス反映は未確認・未実施です。
