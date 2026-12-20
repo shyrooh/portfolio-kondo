@@ -110,7 +110,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
 </script>
 <style>
   region-filter { display: block; }
-  .region-controls { display: flex; gap: 32px; margin-bottom: 32px; }
+  .region-controls { position: sticky; top: 0; z-index: 1; display: flex; gap: 32px; margin-bottom: 32px; padding-block: 12px; background: var(--bg); }
   label { display: grid; gap: 12px; width: 280px; max-width: 100%; font-size: 14px; }
   select { width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   select:hover { border-color: var(--accent); }
@@ -128,7 +128,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   .pagination :global(button) { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   .pagination :global(button:hover:not(:disabled)) { background: var(--accent); color: var(--bg); }
   @media (max-width: 700px) {
-    .region-controls { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-block: 12px; background: var(--bg); }
+    .region-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     label { width: 100%; min-width: 0; gap: 8px; }
     select { min-width: 0; font-size: 16px; }
     .pagination { margin-top: 32px; }
