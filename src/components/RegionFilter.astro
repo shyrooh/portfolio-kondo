@@ -8,7 +8,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
     <label>国<select data-country-select><option value="">すべての国</option>{groups.map(group => <option value={group.country} selected={group.country === defaultCountry}>{group.country}</option>)}</select></label>
     <label>地域<select data-region-select disabled={!defaultCountry}><option value="">すべての地域</option>{groups.flatMap(group => group.regions.map(region => <option value={region} data-country={group.country} hidden={group.country !== defaultCountry} disabled={group.country !== defaultCountry}>{region}</option>))}</select></label>
   </div>
-  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{count}件の{label}</p></div>
+  <div class="region-heading"><slot name="related" /><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{count}件の{label}</p></div>
   <div class="empty-copy" data-region-empty hidden><p>この地域の{label}は準備中です。</p><button class="reset-filter" type="button" data-reset>絞り込みを解除</button></div>
   <slot />
   {pageSize > 0 && <nav class="pagination" aria-label="写真のページ" data-pagination hidden><button type="button" data-previous aria-label="前のページ">←</button><span data-pages></span><button type="button" data-next aria-label="次のページ">→</button></nav>}
@@ -23,6 +23,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       const region = this.querySelector<HTMLSelectElement>("[data-region-select]");
       const count = this.querySelector<HTMLElement>("[data-region-count]");
       const empty = this.querySelector<HTMLElement>("[data-region-empty]");
+      const reportsLink = this.querySelector<HTMLAnchorElement>("[data-reports-link] a");
       const pagination = this.querySelector<HTMLElement>("[data-pagination]");
       const pages = this.querySelector<HTMLElement>("[data-pages]");
       const previous = this.querySelector<HTMLButtonElement>("[data-previous]");
@@ -46,6 +47,12 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         url.searchParams.set("country", country.value);
         if (region.value) url.searchParams.set("region", region.value); else url.searchParams.delete("region");
         if (page > 1) url.searchParams.set("page", String(page)); else url.searchParams.delete("page");
+        if (reportsLink) {
+          const reportsUrl = new URL("/reports/", url);
+          reportsUrl.searchParams.set("country", country.value);
+          if (region.value) reportsUrl.searchParams.set("region", region.value);
+          reportsLink.href = reportsUrl.pathname + reportsUrl.search;
+        }
         window.history.replaceState(window.history.state, "", url);
         if (pagination && pages && previous && next) {
           pagination.hidden = matches.length === 0;
@@ -115,7 +122,8 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   select { width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   select:hover { border-color: var(--accent); }
   select:disabled { opacity: .45; cursor: default; }
-  .region-heading { display: flex; justify-content: end; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .region-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .region-heading .meta { margin-left: auto; }
   .empty-copy { padding-block: 48px; }
   button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   button:hover:not(:disabled) { color: var(--accent); }
