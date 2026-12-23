@@ -9,11 +9,22 @@ const imageReports = reports.filter(report => report.image);
 const latest = reports[0];
 ---
 <BaseLayout>
-<section class="cover" aria-labelledby="cover-heading">{latest?.image && <img src={latest.image} alt={latest.alt} width={latest.width} height={latest.height} fetchpriority="high" />}<div class="cover-inner wrap"><div class="cover-content">{(profile.name || profile.role) && <p class="hero-identity">{[profile.name, profile.role].filter(Boolean).join(" / ").toUpperCase()}</p>}<h1 id="cover-heading">{profile.heroTitle || profile.name || "Home"}</h1>{profile.heroIntroduction && <p class="intro">{profile.heroIntroduction}</p>}<NavigationLink href="/vision/" label="View Vision" filled /></div><div class="cover-caption">{latest?.caption && <span>{latest.caption}</span>}{latest && <span>{locationLabel(latest.locations)}</span>}</div></div></section>
+<section class="cover wrap" aria-labelledby="cover-heading">
+  {latest?.image && <figure class="cover-photo">
+    <img src={latest.image} alt={latest.alt} width={latest.width} height={latest.height} fetchpriority="high" />
+    <figcaption class="cover-caption">{latest.caption && <span>{latest.caption}</span>}<span>{locationLabel(latest.locations)}</span></figcaption>
+  </figure>}
+  <div class="cover-content">
+    {(profile.name || profile.role) && <p class="hero-identity">{[profile.name, profile.role].filter(Boolean).join(" / ").toUpperCase()}</p>}
+    <h1 id="cover-heading">{profile.heroTitle || profile.name || "Home"}</h1>
+    {profile.heroIntroduction && <p class="intro">{profile.heroIntroduction}</p>}
+    <NavigationLink href="/vision/" label="View Vision" filled />
+  </div>
+</section>
 <section class="section wrap" aria-labelledby="reports-heading"><h2 id="reports-heading">Reports</h2><div class="reports">{imageReports.length ? <ReportList reports={imageReports.slice(0,3)} /> : <p class="empty-copy">レポートは準備中です。</p>}</div><div class="section-bottom"><NavigationLink href="/reports/" label="View Reports" filled /></div></section>
 {featuredPhotos.length > 0 && <section class="section wrap" aria-labelledby="gallery-heading"><h2 id="gallery-heading">Gallery</h2><GallerySlideshow photos={featuredPhotos} /><div class="section-bottom"><NavigationLink href="/gallery/" label="View Gallery" filled /></div></section>}
 </BaseLayout>
 <style>
-.cover { position:relative; height:760px; } .cover>img { position:absolute; inset:0; height:100%; object-fit:cover; } .cover::after { content:""; position:absolute; inset:0; background:#101311ad; } .cover-inner { position:relative; z-index:1; height:100%; padding-block:24px; display:flex; flex-direction:column; gap:24px; } .cover-content { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:40px; text-align:center; } .hero-identity { font-size:14px; letter-spacing:1.4px; } h1 { font-size:70px; line-height:1.3; letter-spacing:-3.5px; } h1, .intro { white-space:pre-line; } .intro { font-size:18px; line-height:1.8; } .cover-caption { display:flex; justify-content:space-between; gap:16px; font-size:14px; } .reports { border-top:1px solid var(--line); }
-@media(max-width:700px) { .cover { height:600px; } .cover-content { gap:24px; } h1 { font-size:32px; letter-spacing:-1.6px; } h1, .intro { white-space:pre-line; } .intro { font-size:14px; } .hero-identity { font-size:11px; } .cover-caption { flex-direction:column; gap:8px; font-size:12px; } }
+.cover { padding-top:32px; } .cover-photo img { height:auto; } .cover-content { padding-top:64px; display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center; overflow-wrap:anywhere; } .hero-identity { font-size:14px; letter-spacing:1.4px; } h1 { font-size:70px; line-height:1.3; letter-spacing:-3.5px; } h1, .intro { white-space:pre-line; } .intro { font-size:18px; line-height:1.8; } .cover-caption { margin-top:16px; display:flex; justify-content:space-between; gap:16px; font-size:14px; color:var(--muted); overflow-wrap:anywhere; } .reports { border-top:1px solid var(--line); }
+@media(max-width:700px) { .cover { padding-top:24px; } .cover-content { padding-top:40px; gap:24px; } h1 { font-size:32px; letter-spacing:-1.6px; } .intro { font-size:14px; } .hero-identity { font-size:11px; } .cover-caption { flex-direction:column; gap:8px; font-size:12px; } }
 </style>
