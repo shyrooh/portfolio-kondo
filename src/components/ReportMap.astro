@@ -1,0 +1,85 @@
+---
+import type { Report } from "../lib/microcms";
+import { mapPoint, reportMapCities } from "../lib/reportMap";
+import land from "../data/reportMapLand.json";
+interface Props { reports: Report[]; }
+const { reports } = Astro.props;
+const cities = reportMapCities(reports);
+const nearby = cities.filter(city => city.panel === "kyiv");
+const kyiv = mapPoint(30.5238, 50.45466, "overview");
+const missing = reports.some(report => !report.locations.length || report.locations.some(location => !cities.some(city => city.id === location.id)));
+---
+{cities.length > 0 && <section class="report-map" aria-labelledby="report-map-title">
+  <h2 id="report-map-title">取材地の地図</h2>
+  <p class="meta">番号から、その都市を取材地とする記事へ進めます。都市のおおよその位置を示しています。</p>
+  <div class="maps">
+    <figure>
+      <svg viewBox="0 0 780 576" role="group" aria-labelledby="overview-title overview-description">
+        <title id="overview-title">取材都市の概略地図</title>
+        <desc id="overview-description">北が上、東が右です。都市の番号と記事の対応は地図の下にあります。近接する都市はキーウ周辺の拡大図に表示します。</desc>
+        <defs><clipPath id="report-map-clip"><rect width="780" height="576" /></clipPath></defs>
+        <g clip-path="url(#report-map-clip)">
+          <path class="land" d={land.path} />
+          {[20, 30, 40].map(longitude => <g class="grid"><path d={`M${(longitude - 14) * 30} 0V576`} /><text x={(longitude - 14) * 30 + 8} y="555">{longitude}°E</text></g>)}
+          {[45, 50, 55].map(latitude => <g class="grid"><path d={`M0 ${(56 - latitude) * 48}H780`} /><text x="8" y={(56 - latitude) * 48 - 8}>{latitude}°N</text></g>)}
+          <text class="country" x="140" y="130">ポーランド</text>
+          <text class="country" x="430" y="410">ウクライナ</text>
+          <text class="north" x="725" y="42">↑ 北</text>
+          {cities.filter(city => city.panel === "overview").map(city => {
+            const point = mapPoint(city.longitude, city.latitude, "overview");
+            return <a class="marker-link" href={`#report-map-city-${city.id}`} aria-label={`${city.number}. ${city.location.name}の記事へ`}><g class="marker"><path d={`M${point.x} ${point.y}l${city.dx} ${city.dy}`} /><circle class="dot" cx={point.x} cy={point.y} r="4" /><circle cx={point.x + city.dx} cy={point.y + city.dy} r="18" /><circle class="hit" cx={point.x + city.dx} cy={point.y + city.dy} r="38" /><text x={point.x + city.dx} y={point.y + city.dy}>{city.number}</text></g></a>;
+          })}
+          {nearby.length > 0 && <a class="marker-link" href="#report-map-nearby" aria-label="キーウ周辺の拡大図へ"><g class="marker"><rect class="hit" x={kyiv.x - 90} y={kyiv.y - 60} width="180" height="72" /><circle class="dot" cx={kyiv.x} cy={kyiv.y} r="5" /><text class="area-label" x={kyiv.x} y={kyiv.y - 24}>キーウ周辺</text></g></a>}
+        </g>
+      </svg>
+      <figcaption class="meta">全体図</figcaption>
+    </figure>
+    {nearby.length > 0 && <figure id="report-map-nearby">
+      <svg viewBox="0 0 400 230" role="group" aria-labelledby="kyiv-title kyiv-description">
+        <title id="kyiv-title">キーウ周辺の拡大図</title>
+        <desc id="kyiv-description">北が上、東が右です。番号に対応する都市と記事は地図の下にあります。</desc>
+        <text class="north" x="340" y="30">↑ 北</text>
+        {nearby.map(city => {
+          const point = mapPoint(city.longitude, city.latitude, "kyiv");
+          return <a class="marker-link" href={`#report-map-city-${city.id}`} aria-label={`${city.number}. ${city.location.name}の記事へ`}><g class="marker"><path d={`M${point.x} ${point.y}l${city.dx} ${city.dy}`} /><circle class="dot" cx={point.x} cy={point.y} r="3" /><circle cx={point.x + city.dx} cy={point.y + city.dy} r="16" /><circle class="hit" cx={point.x + city.dx} cy={point.y + city.dy} r="24" /><text x={point.x + city.dx} y={point.y + city.dy}>{city.number}</text></g></a>;
+        })}
+      </svg>
+      <figcaption class="meta">キーウ周辺（拡大・全体図とは縮尺が異なります）</figcaption>
+    </figure>}
+  </div>
+  <div class="city-links">{cities.map(city => <div>
+    <h3 id={`report-map-city-${city.id}`}>{city.number}. {city.location.name}<span class="meta"> / {city.location.country}</span></h3>
+    <ul>{city.reports.map(report => <li><a href={`/reports/${report.id}/`}>{report.title}<span aria-hidden="true"> →</span></a></li>)}</ul>
+  </div>)}</div>
+  {missing && <p class="meta">位置を確認できていない取材地は地図に表示していません。記事は下の一覧から読めます。</p>}
+  <p class="meta">都市座標: <a href="https://www.geonames.org/">GeoNames</a> / <a href="https://geographic.org/geographic_names/name.php?c=ukraine&amp;fid=6496&amp;uni=9114929">NGA / Geographic.org</a>。背景: <a href="https://www.naturalearthdata.com/">Natural Earth</a>（国境・戦況は表示していません）。</p>
+</section>}
+<style>
+  .report-map { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 24px; margin-bottom: 12px; }
+  .maps { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: center; margin-block: 24px; }
+  svg { display: block; width: 100%; height: auto; background: #19221f; border: 1px solid var(--line); }
+  .land { fill: #303c32; }
+  .grid path { stroke: var(--line); fill: none; }
+  .grid text { fill: var(--muted); font-size: 18px; }
+  .country { fill: var(--muted); font-size: 24px; }
+  .north { fill: var(--ink); font-size: 20px; }
+  .marker path { stroke: var(--accent); stroke-width: 2; }
+  .marker circle { fill: var(--accent); }
+  .marker .hit { fill: transparent; }
+  .marker-link:hover circle:not(.hit), .marker-link:focus-visible circle:not(.hit) { stroke: var(--ink); stroke-width: 4; }
+  .marker text { fill: var(--bg); font-size: 22px; text-anchor: middle; dominant-baseline: central; font-weight: bold; }
+  .marker .area-label { fill: var(--ink); font-size: 22px; }
+  figcaption { padding-top: 8px; }
+  .city-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin-bottom: 24px; }
+  h3 { font-size: 18px; }
+  h3 span { font-size: 14px; font-weight: normal; }
+  ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  a { text-decoration: underline; text-underline-offset: 4px; }
+  li a { display: block; padding-block: 10px; min-height: 44px; }
+  @media (max-width: 700px) {
+    .maps, .city-links { grid-template-columns: 1fr; }
+    .marker text { font-size: 28px; }
+    .marker .area-label { font-size: 26px; }
+  }
+</style>
