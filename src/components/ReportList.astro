@@ -1,9 +1,11 @@
 ---
 import { locationLabel, type Report } from "../lib/microcms";
 interface Props { reports: Report[]; }
+import { localeFromPath, localizedPath } from "../lib/i18n";
+const locale = localeFromPath(Astro.url.pathname);
 const { reports } = Astro.props;
 ---
-<div class="report-list">{reports.map(report => <article data-locations={JSON.stringify(report.locations)}><a class="report-row" href={`/reports/${report.id}/`}>{report.image && <img src={report.image} alt={report.alt} width={report.width} height={report.height} loading="lazy" />}<div class="report-content"><div class="report-meta meta"><span>{[report.category, locationLabel(report.locations)].filter(Boolean).join(" / ")}</span><time datetime={report.publishedAt}>{report.date}</time></div><h3>{report.title}</h3><span class="read">記事を読む <span aria-hidden="true">→</span></span></div></a></article>)}</div>
+<div class="report-list">{reports.map(report => <article data-locations={JSON.stringify(report.locations)}><a class="report-row" href={localizedPath(`/reports/${report.id}/`, locale)}>{report.image && <img src={report.image} alt={report.alt} width={report.width} height={report.height} loading="lazy" />}<div class="report-content"><div class="report-meta meta"><span>{[report.category, locationLabel(report.locations)].filter(Boolean).join(" / ")}</span><time datetime={report.publishedAt}>{report.date}</time></div><h3>{report.title}</h3><span class="read">{locale === "en" ? "Read report" : "記事を読む"} <span aria-hidden="true">→</span></span></div></a></article>)}</div>
 <style>
 .report-row { display:flex; gap:32px; padding:24px 0; align-items:center; border-bottom:1px solid var(--line); text-align:left; transition:color 150ms; } img { width:240px; height:160px; object-fit:cover; } .report-content { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; } .report-meta { display:flex; justify-content:space-between; gap:16px; } h3 { font-size:30px; line-height:1.7; letter-spacing:-1.4px; } .read { color:var(--accent); font-size:14px; }
 @media(max-width:700px) { .report-row { flex-direction:column; gap:16px; padding:24px 0; align-items:stretch; } img { width:100%; height:auto; } .report-content { padding:0; } .report-meta { flex-direction:column; gap:4px; font-size:12px; } h3 { font-size:18px; line-height:1.6; letter-spacing:-.3px; } }

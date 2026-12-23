@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { test } from "node:test";
 import ts from "typescript";
+import { localeFromPath } from "../src/lib/i18n.ts";
 
 const frontmatter = readFileSync(
   new URL("../src/pages/reports/[id].astro", import.meta.url),
@@ -14,7 +15,8 @@ async function paths(reports) {
     .replace("export const getStaticPaths", "const getStaticPaths");
   const context = vm.createContext({
     getCms: async () => ({ reports }),
-    Astro: { props: {} },
+    Astro: { props: {}, url: { pathname: "/reports/test/" } },
+    localeFromPath,
   });
   vm.runInContext(
     ts.transpileModule(`${code}\nglobalThis.result = getStaticPaths();`, {

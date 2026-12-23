@@ -33,6 +33,24 @@
       "name": "写真の代替テキスト",
       "kind": "text",
       "required": true
+    },
+    {
+      "fieldId": "titleEn",
+      "name": "写真のキャプション見出し（英語）",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "photoAltEn",
+      "name": "写真の代替テキスト（英語）",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "takenDateEn",
+      "name": "撮影時期（英語）",
+      "kind": "text",
+      "required": false
     }
   ],
   "customFields": []

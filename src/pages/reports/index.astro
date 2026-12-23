@@ -4,6 +4,10 @@ import PageHeading from "../../components/PageHeading.astro";
 import RegionFilter from "../../components/RegionFilter.astro";
 import ReportList from "../../components/ReportList.astro";
 import { getCms } from "../../lib/microcms";
-const { regionGroups, reports } = await getCms();
+import { localeFromPath } from "../../lib/i18n";
+import TranslationNotice from "../../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+const { regionGroups, reports: allReports } = await getCms(locale);
+const reports = allReports.filter(report => locale === "ja" || report.translated);
 ---
-<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" /><RegionFilter groups={regionGroups} label="レポート" count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" />{locale === "en" && !reports.length && <TranslationNotice />}<RegionFilter groups={regionGroups} label={locale === "en" ? "reports" : "レポート"} count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>

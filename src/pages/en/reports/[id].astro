@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from "astro";
+import Page from "../../reports/[id].astro";
+import { getCms } from "../../../lib/microcms";
+export const getStaticPaths = (async () => {
+ const { reports } = await getCms("en");
+ const translated = reports.filter(report => report.translated);
+ return reports.map(report => {
+  const index = translated.indexOf(report);
+  return { params: { id: report.id }, props: { report, previous: index < 0 ? undefined : translated[index + 1], next: index < 0 ? undefined : translated[index - 1] } };
+ });
+}) satisfies GetStaticPaths;
+---
+<Page {...Astro.props} />
