@@ -2,8 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
-const { profile } = await getCms();
+import { localeFromPath } from "../lib/i18n";
+import TranslationNotice from "../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+const { profile } = await getCms(locale);
 ---
-<BaseLayout title="Vision"><div class="wrap"><PageHeading title="Vision" /><section class="vision-copy prose"><h2>{profile.visionTitle}</h2>{profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</section></div></BaseLayout>
+<BaseLayout title="Vision"><div class="wrap"><PageHeading title="Vision" />{locale === "en" && !(profile.visionTitle && profile.visionBody) && <TranslationNotice />}<section class="vision-copy prose"><h2>{profile.visionTitle}</h2>{profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</section></div></BaseLayout>
 
 <style>.vision-copy :is(h2,p) { white-space:pre-line; } .vision-copy h2 { text-align:center; margin-top:0; margin-bottom:40px; font-size:36px; } @media(max-width:700px) { .vision-copy h2 { font-size:24px; } }</style>

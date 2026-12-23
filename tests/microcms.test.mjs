@@ -214,3 +214,93 @@ test("連絡先のURLを検証し、複数国の地名をまとめる", () => {
     "ウクライナ / キーウ / ポーランド / ワルシャワ",
   );
 });
+
+test("English fields never silently fall back to Japanese; common contacts and IDs remain", async () => {
+  const data = await loadCms(env, api(), "en");
+  assert.equal(data.profile.name, "");
+  assert.equal(data.reports[0].id, "report");
+  assert.equal(data.reports[0].title, "");
+  assert.equal(data.reports[0].content, "");
+  assert.equal(data.reports[0].translated, false);
+  assert.equal(data.reports[0].category, "");
+  assert.deepEqual(data.locations, []);
+  assert.deepEqual(data.gallery, []);
+});
+
+test("English content, metadata, images and sanitization use only confirmed English fields", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          titleEn: "English title",
+          contentEn:
+            '<p>English body<a href="/reports/other/">Related</a></p><script>bad()</script><table><tr><td>Cell</td></tr></table>',
+          eyecatch: image,
+          eyecatchAltEn: "Confirmed English description",
+          eyecatchCaptionEn: "English caption",
+        },
+      ],
+      gallery: [
+        {
+          ...photo,
+          id: "photo-0",
+          titleEn: "English photo",
+          photoAltEn: "English alt",
+          takenDateEn: "Spring 2026",
+        },
+      ],
+      locations: [
+        {
+          ...location,
+          nameEn: "Confirmed city",
+          countryEn: "Confirmed country",
+        },
+      ],
+      categories: [{ id: "cat", name: "分類", nameEn: "English category" }],
+      profile: {
+        name: "日本語名",
+        nameEn: "English name",
+        contactEmail: "writer@example.com",
+        featuredPhotos: [{ id: "photo-0" }],
+      },
+    }),
+    "en",
+  );
+  assert.equal(data.profile.name, "English name");
+  assert.equal(data.contacts[0].href, "mailto:writer@example.com");
+  assert.equal(data.reports[0].translated, true);
+  assert.equal(data.reports[0].date, "12.06.2026");
+  assert.equal(data.reports[0].category, "English category");
+  assert.equal(data.reports[0].alt, "Confirmed English description");
+  assert.equal(data.gallery[0].takenDate, "Spring 2026");
+  assert.equal(data.featuredPhotos.length, 1);
+  assert.equal(data.locations[0].name, "Confirmed city");
+  assert.match(data.reports[0].content, /href="\/en\/reports\/other\/"/);
+  assert.match(data.reports[0].content, /Table \(scroll horizontally\)/);
+  assert.doesNotMatch(data.reports[0].content, /script|bad\(/);
+});
+
+test("Missing English image alt omits the image, incomplete or stripped body is not published", async () => {
+  for (const contentEn of [
+    "",
+    "<script>bad()</script>",
+    "<p>   </p>",
+    "<p>&nbsp;</p>",
+  ]) {
+    const data = await loadCms(
+      env,
+      api({
+        reports: [{ ...report, titleEn: "Title", contentEn, eyecatch: image }],
+      }),
+      "en",
+    );
+    assert.equal(data.reports[0].translated, false);
+    assert.equal(data.reports[0].image, "");
+  }
+  await assert.rejects(
+    loadCms(env, api({ reports: [{ ...report, titleEn: 123 }] }), "en"),
+    /invalid text/,
+  );
+});

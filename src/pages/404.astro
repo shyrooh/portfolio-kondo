@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import NavigationLink from "../components/NavigationLink.astro";
+const en = Astro.url.pathname.startsWith("/en/");
 ---
-<BaseLayout title="404 Not Found"><div class="wrap recovery"><PageHeading title="404 Not Found" /><p class="empty-copy">お探しのページは見つかりませんでした。</p><NavigationLink href="/" label="Back to Home" back /></div></BaseLayout>
+<BaseLayout title="404 Not Found"><div class="wrap recovery"><PageHeading title="404 Not Found" /><p class="empty-copy">{en ? "The page you requested could not be found." : "お探しのページは見つかりませんでした。"}</p><NavigationLink href={en ? "/en/" : "/"} label="Back to Home" back /></div></BaseLayout>
 <style>.recovery { text-align:center; }</style>

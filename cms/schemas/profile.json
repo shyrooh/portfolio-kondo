@@ -69,6 +69,48 @@
       "name": "X URL",
       "kind": "text",
       "required": false
+    },
+    {
+      "fieldId": "nameEn",
+      "name": "氏名・英語表記（英語）",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "roleEn",
+      "name": "肩書き（英語）",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "heroTitleEn",
+      "name": "Homeのメイン見出し（英語）",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "heroIntroductionEn",
+      "name": "Homeの紹介文（英語）",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "visionTitleEn",
+      "name": "Visionの見出し（英語）",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "visionBodyEn",
+      "name": "Visionの本文（英語）",
+      "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "careerEn",
+      "name": "略歴（英語）",
+      "kind": "textArea",
+      "required": false
     }
   ],
   "customFields": []

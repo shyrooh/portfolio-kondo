@@ -72,3 +72,26 @@ test("diff reports destructive changes, required changes and ordering; ignores e
   reordered.apiFields.reverse();
   assert.deepEqual(diffSchema(reordered, current), ["reorder apiFields"]);
 });
+
+test("every translatable input has an optional English field of the same kind", () => {
+  const shared = new Set(["contactEmail", "linkedinUrl", "xUrl"]);
+  let added = 0;
+  for (const schema of schemas) {
+    for (const field of schema.apiFields) {
+      if (
+        field.fieldId.endsWith("En") ||
+        shared.has(field.fieldId) ||
+        !["text", "textArea", "richEditorV2"].includes(field.kind)
+      )
+        continue;
+      const english = schema.apiFields.find(
+        (candidate) => candidate.fieldId === `${field.fieldId}En`,
+      );
+      assert.ok(english, `${schema.endpoint}.${field.fieldId}`);
+      assert.equal(english.kind, field.kind);
+      assert.equal(english.required, false);
+      added++;
+    }
+  }
+  assert.equal(added, 17);
+});

@@ -1,17 +1,18 @@
 ---
 interface Props { groups: { country: string; regions: string[] }[]; label: string; count: number; pageSize?: number; }
 const { groups, label, count, pageSize = 0 } = Astro.props;
+const en = Astro.url.pathname.startsWith("/en/");
 const defaultCountry = groups.find(group => group.country === "ウクライナ")?.country ?? "";
 ---
-<region-filter data-page-size={pageSize} data-label={label}>
+<region-filter data-locale={en ? "en" : "ja"} data-page-size={pageSize} data-label={label}>
   <div class="region-controls" hidden>
-    <label>国<select data-country-select><option value="">すべての国</option>{groups.map(group => <option value={group.country} selected={group.country === defaultCountry}>{group.country}</option>)}</select></label>
-    <label>地域<select data-region-select disabled={!defaultCountry}><option value="">すべての地域</option>{groups.flatMap(group => group.regions.map(region => <option value={region} data-country={group.country} hidden={group.country !== defaultCountry} disabled={group.country !== defaultCountry}>{region}</option>))}</select></label>
+    <label>{en ? "Country" : "国"}<select data-country-select><option value="">{en ? "All countries" : "すべての国"}</option>{groups.map(group => <option value={group.country} selected={group.country === defaultCountry}>{group.country}</option>)}</select></label>
+    <label>{en ? "City" : "地域"}<select data-region-select disabled={!defaultCountry}><option value="">{en ? "All cities" : "すべての地域"}</option>{groups.flatMap(group => group.regions.map(region => <option value={region} data-country={group.country} hidden={group.country !== defaultCountry} disabled={group.country !== defaultCountry}>{region}</option>))}</select></label>
   </div>
-  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{count}件の{label}</p></div>
-  <div class="empty-copy" data-region-empty hidden><p>この地域の{label}は準備中です。</p><button class="reset-filter" type="button" data-reset>絞り込みを解除</button></div>
+  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{en ? `${count} ${label}` : `${count}件の${label}`}</p></div>
+  <div class="empty-copy" data-region-empty hidden><p>{en ? `No ${label} are available for this location.` : `この地域の${label}は準備中です。`}</p><button class="reset-filter" type="button" data-reset>{en ? "Clear filters" : "絞り込みを解除"}</button></div>
   <slot />
-  {pageSize > 0 && <nav class="pagination" aria-label="写真のページ" data-pagination hidden><button type="button" data-previous aria-label="前のページ">←</button><span data-pages></span><button type="button" data-next aria-label="次のページ">→</button></nav>}
+  {pageSize > 0 && <nav class="pagination" aria-label={en ? "Photo pages" : "写真のページ"} data-pagination hidden><button type="button" data-previous aria-label={en ? "Previous page" : "前のページ"}>←</button><span data-pages></span><button type="button" data-next aria-label={en ? "Next page" : "次のページ"}>→</button></nav>}
 </region-filter>
 <script>
   class RegionFilter extends HTMLElement {
@@ -42,7 +43,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         const visible = pageSize ? matches.slice((page - 1) * pageSize, page * pageSize) : matches;
         for (const entry of items) entry.item.hidden = !visible.includes(entry);
         empty.hidden = matches.length !== 0;
-        count.textContent = `${matches.length}件の${this.dataset.label ?? "記録"}`;
+        count.textContent = this.dataset.locale === "en" ? `${matches.length} ${this.dataset.label}` : `${matches.length}件の${this.dataset.label ?? "記録"}`;
         url.searchParams.set("country", country.value);
         if (region.value) url.searchParams.set("region", region.value); else url.searchParams.delete("region");
         if (page > 1) url.searchParams.set("page", String(page)); else url.searchParams.delete("page");
@@ -67,7 +68,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = String(number);
-            button.setAttribute("aria-label", `${number}ページ目`);
+            button.setAttribute("aria-label", this.dataset.locale === "en" ? `Page ${number}` : `${number}ページ目`);
             if (number === page) button.setAttribute("aria-current", "page");
             button.addEventListener("click", () => { page = number; render(true); });
             pages.append(button);
