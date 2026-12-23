@@ -112,6 +112,7 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
   };
   let Component;
   class Element {
+    dispatchEvent() {}
     dataset = { pageSize: String(pageSize), label: "写真" };
     querySelector(selector) {
       return selectors[selector];
@@ -126,6 +127,7 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
     }).outputText,
     {
       HTMLElement: Element,
+      Event,
       URL,
       window: browser,
       document: { createElement: () => element() },
@@ -276,4 +278,18 @@ test("30ページでも先頭・末尾・現在前後を残して省略し、SP�
   assert.deepEqual(labels(mobile), ["1", "…", "15", "…", "30"]);
   mobile.next.click();
   assert.deepEqual(labels(mobile), ["1", "…", "16", "…", "30"]);
+});
+
+test("アルバム対象はページ内の6枚に限定せず地域の全写真を保持する", () => {
+  const ui = setup(6);
+  assert.equal(
+    ui.items.filter((item) => item.dataset.regionMatch === "true").length,
+    8,
+  );
+  assert.equal(ui.items[6].hidden, true);
+  assert.equal(ui.items[6].dataset.regionMatch, "true");
+  ui.region.value = "キーウ";
+  ui.region.change();
+  assert.equal(ui.items[6].dataset.regionMatch, "false");
+  assert.equal(ui.items[7].dataset.regionMatch, "true");
 });

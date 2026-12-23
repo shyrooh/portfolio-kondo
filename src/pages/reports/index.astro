@@ -6,4 +6,4 @@ import ReportList from "../../components/ReportList.astro";
 import { getCms } from "../../lib/microcms";
 const { regionGroups, reports } = await getCms();
 ---
-<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" /><RegionFilter groups={regionGroups} label="レポート" count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" /><p class="meta">記事を読む</p><RegionFilter groups={regionGroups} label="レポート" count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>
