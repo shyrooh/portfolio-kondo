@@ -5,6 +5,7 @@ import {
   sanitizeContent,
   contactLinks,
   locationLabel,
+  formatTakenDate,
 } from "../src/lib/microcms.ts";
 const env = { SERVICE_ID: "test", CONTENTS_API_KEY: "test-secret" };
 const location = { id: "kyiv", name: "キーウ", country: "ウクライナ" };
@@ -213,4 +214,21 @@ test("連絡先のURLを検証し、複数国の地名をまとめる", () => {
     ]),
     "ウクライナ / キーウ / ポーランド / ワルシャワ",
   );
+});
+
+test("撮影日は年月日をスラッシュ形式へそろえ、年月・季節・不正な日付は補完しない", () => {
+  for (const value of ["2026年5月1日", "2026-5-1", "2026/05/01", "2026.5.1"]) {
+    assert.equal(formatTakenDate(value), "2026/05/01");
+  }
+  assert.equal(formatTakenDate("2024年2月29日"), "2024/02/29");
+  for (const value of [
+    "",
+    "2026年4月",
+    "2026年春",
+    "2026年2月29日",
+    "2026/04/31",
+    "2026/13/01",
+  ]) {
+    assert.equal(formatTakenDate(value), value);
+  }
 });

@@ -147,6 +147,24 @@ export function sanitizeContent(html: string) {
     },
   });
 }
+export function formatTakenDate(value: string) {
+  const parts = value
+    .trim()
+    .match(/^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/);
+  if (!parts) return value;
+  const normalized = parts
+    .slice(1)
+    .map((part) => part.padStart(2, "0"))
+    .join("-");
+  const date = new Date(`${normalized}T00:00:00Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== normalized
+  )
+    return value;
+  return normalized.replaceAll("-", "/");
+}
+
 export const locationLabel = (locations: Location[]) =>
   [...new Set(locations.map((v) => v.country))]
     .map(

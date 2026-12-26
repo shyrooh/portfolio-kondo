@@ -1,9 +1,9 @@
 ---
-import { locationLabel, type Photo } from "../lib/microcms";
+import { formatTakenDate, locationLabel, type Photo } from "../lib/microcms";
 interface Props { photos: Photo[]; }
 const { photos } = Astro.props;
 ---
-<div class="photo-archive">{photos.map(photo => <figure data-locations={JSON.stringify(photo.locations)}><img src={photo.photo} alt={photo.photoAlt} width={photo.width} height={photo.height} loading="lazy" /><figcaption class="meta"><p>{locationLabel(photo.locations)}</p>{photo.takenDate && <p>{photo.takenDate}</p>}{photo.title && <p>{photo.title}</p>}</figcaption></figure>)}</div>
+<div class="photo-archive">{photos.map(photo => <figure data-locations={JSON.stringify(photo.locations)}><img src={photo.photo} alt={photo.photoAlt} width={photo.width} height={photo.height} loading="lazy" /><figcaption class="meta"><div class="photo-meta"><p>{locationLabel(photo.locations)}</p>{photo.takenDate && <p class="taken-date">{formatTakenDate(photo.takenDate)}</p>}</div>{photo.title && <p>{photo.title}</p>}</figcaption></figure>)}</div>
 <style>
-.photo-archive { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:48px 16px; padding-top:16px; } figure { width:100%; min-width:0; overflow-wrap:anywhere; } figcaption { margin-top:8px; } figcaption p+p { margin-top:8px; } @media(max-width:700px) { .photo-archive { grid-template-columns:minmax(0,1fr); gap:32px; } figcaption { font-size:12px; } }
+.photo-archive { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:48px 16px; padding-top:16px; } figure { width:100%; min-width:0; overflow-wrap:anywhere; } figcaption { margin-top:8px; } figcaption>p { margin-top:8px; } .photo-meta { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:16px; } .taken-date { white-space:nowrap; text-align:right; } @media(max-width:700px) { .photo-archive { grid-template-columns:minmax(0,1fr); gap:32px; } figcaption { font-size:12px; } }
 </style>
