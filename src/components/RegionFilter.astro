@@ -40,7 +40,11 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         const pageCount = pageSize ? Math.ceil(matches.length / pageSize) : 1;
         page = Math.max(1, Math.min(page, pageCount));
         const visible = pageSize ? matches.slice((page - 1) * pageSize, page * pageSize) : matches;
-        for (const entry of items) entry.item.hidden = !visible.includes(entry);
+        for (const entry of items) {
+          entry.item.hidden = !visible.includes(entry);
+          entry.item.dataset.regionMatch = String(matches.includes(entry));
+        }
+        this.dispatchEvent(new Event("region-filter-change"));
         empty.hidden = matches.length !== 0;
         count.textContent = `${matches.length}件の${this.dataset.label ?? "記録"}`;
         url.searchParams.set("country", country.value);

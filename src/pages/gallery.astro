@@ -6,4 +6,4 @@ import PhotoArchive from "../components/PhotoArchive.astro";
 import { getCms } from "../lib/microcms";
 const { regionGroups, gallery } = await getCms();
 ---
-<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><RegionFilter groups={regionGroups} label="写真" count={gallery.length} pageSize={6}><PhotoArchive photos={gallery} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><p class="meta">写真を拡大して見る</p><RegionFilter groups={regionGroups} label="写真" count={gallery.length} pageSize={6}><PhotoArchive photos={gallery} /></RegionFilter></div></BaseLayout>

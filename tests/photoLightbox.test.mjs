@@ -13,12 +13,18 @@ function element(properties = {}) {
   return {
     attributes: {},
     classList: { add() {} },
+    closest: () => null,
     listeners: {},
     addEventListener(name, listener) {
       this.listeners[name] = listener;
     },
     setAttribute(name, value) {
       this.attributes[name] = value;
+    },
+    dataset: {},
+    toggleAttribute(name, enabled) {
+      if (enabled) this.attributes[name] = "";
+      else delete this.attributes[name];
     },
     removeAttribute(name) {
       delete this[name];
@@ -29,8 +35,21 @@ function element(properties = {}) {
 function setup(alt = "写真の説明") {
   const expanded = element();
   const close = element();
+  const controls = element();
+  const status = element();
+  const steps = [-1, 1].map((step) =>
+    element({ dataset: { step: String(step) } }),
+  );
+  const filter = element();
   const dialog = element({
-    querySelector: (selector) => (selector === "img" ? expanded : close),
+    querySelector: (selector) =>
+      ({
+        img: expanded,
+        ".album-controls": controls,
+        '[role="status"]': status,
+        ".photo-close": close,
+      })[selector],
+    querySelectorAll: () => steps,
     showModal() {
       this.open = true;
     },
@@ -55,19 +74,38 @@ function setup(alt = "写真の説明") {
     closest: (selector) => (selector === "a" ? link : null),
   });
   const buttonImage = element({ closest: () => true });
+  const figures = Array.from({ length: 8 }, (_, i) =>
+    element({
+      hidden: i >= 6,
+      dataset: { regionMatch: i === 7 ? "false" : "true" },
+    }),
+  );
+  const albumImages = figures.map((figure, i) =>
+    element({
+      src: `https://images.example/${i}.jpg`,
+      alt: `写真${i}`,
+      closest: (selector) => (selector === "figure" ? figure : null),
+      replaceWith(button) {
+        this.button = button;
+      },
+    }),
+  );
   const document = element({
-    querySelector: () => dialog,
+    querySelector: (selector) =>
+      selector === "region-filter" ? filter : dialog,
     querySelectorAll: (selector) => {
+      if (selector === ".photo-archive img") return albumImages;
       assert.equal(
         selector,
         ".photo-archive img, gallery-slideshow figure img, .article-body img",
       );
-      return [image, linkedImage, buttonImage];
+      return [image, linkedImage, buttonImage, ...albumImages];
     },
     createElement: () =>
       element({
         append(child) {
           this.child = child;
+          this.closest = (selector) => child.closest(selector);
         },
         focus() {
           this.focused = true;
@@ -81,7 +119,21 @@ function setup(alt = "写真の説明") {
     { document },
   );
   document.listeners["astro:page-load"]();
-  return { image, linkedImage, buttonImage, link, expanded, close, dialog };
+  return {
+    image,
+    linkedImage,
+    buttonImage,
+    link,
+    expanded,
+    close,
+    dialog,
+    albumImages,
+    figures,
+    controls,
+    status,
+    steps,
+    filter,
+  };
 }
 
 test("写真をボタンで開き、画像クリックでは閉じず、背景とバツで閉じてフォーカスを戻す", () => {
@@ -127,4 +179,39 @@ test("記事写真の既存リンクでも開け、修飾キー付きリンク�
 test("代替テキストがない写真にも拡大操作の名前を付ける", () => {
   const { image } = setup("");
   assert.equal(image.button.attributes["aria-label"], "写真を拡大表示");
+});
+
+test("共通拡大表示で地域全件を巡り、端で停止し元の写真に戻る", () => {
+  const ui = setup();
+  ui.albumImages[5].button.listeners.click({ preventDefault() {} });
+  assert.equal(ui.dialog.open, true);
+  assert.equal(ui.controls.hidden, false);
+  assert.equal(ui.status.textContent, "6 / 7");
+  ui.steps[1].listeners.click();
+  assert.equal(ui.status.textContent, "7 / 7");
+  assert.equal(ui.expanded.alt, "写真6");
+  assert.equal(ui.steps[1].disabled, true);
+  ui.dialog.listeners.keydown({ key: "ArrowRight", preventDefault() {} });
+  assert.equal(ui.status.textContent, "7 / 7");
+  ui.dialog.listeners.keydown({ key: "ArrowLeft", preventDefault() {} });
+  assert.equal(ui.status.textContent, "6 / 7");
+  ui.close.listeners.click();
+  assert.equal(ui.albumImages[5].button.focused, true);
+  ui.image.button.listeners.click({ preventDefault() {} });
+  assert.equal(ui.controls.hidden, true);
+  assert.equal(ui.expanded.alt, ui.image.alt);
+});
+
+test("地域変更で共通拡大表示の件数を同期し、対象外になったら閉じる", () => {
+  const ui = setup();
+  ui.albumImages[0].button.listeners.click({ preventDefault() {} });
+  ui.figures[6].dataset.regionMatch = "false";
+  ui.filter.listeners["region-filter-change"]();
+  assert.equal(ui.status.textContent, "1 / 6");
+  assert.equal(ui.steps[0].disabled, true);
+  ui.figures[0].dataset.regionMatch = "false";
+  ui.figures[0].hidden = true;
+  ui.filter.listeners["region-filter-change"]();
+  assert.equal(ui.dialog.open, false);
+  assert.equal(ui.albumImages[0].button.focused, undefined);
 });
