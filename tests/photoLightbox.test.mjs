@@ -14,6 +14,9 @@ function element(properties = {}) {
     attributes: {},
     classList: { add() {} },
     closest: () => null,
+    scrollIntoView(options) {
+      this.scrolled = options;
+    },
     listeners: {},
     addEventListener(name, listener) {
       this.listeners[name] = listener;
@@ -34,22 +37,40 @@ function element(properties = {}) {
 }
 function setup(alt = "写真の説明") {
   const expanded = element();
+  const viewport = element({
+    clientWidth: 400,
+    setPointerCapture(id) {
+      this.captured = id;
+    },
+  });
+  const track = element({ style: {} });
+  const neighbors = [-1, 1].map((step) =>
+    element({ dataset: { neighbor: String(step) } }),
+  );
   const close = element();
   const controls = element();
   const status = element();
   const steps = [-1, 1].map((step) =>
     element({ dataset: { step: String(step) } }),
   );
-  const filter = element();
+  const filter = element({
+    dispatchEvent(event) {
+      this.revealed = event.detail;
+      event.detail.hidden = false;
+    },
+  });
   const dialog = element({
     querySelector: (selector) =>
       ({
-        img: expanded,
+        "[data-expanded]": expanded,
+        ".photo-viewport": viewport,
+        ".photo-track": track,
         ".album-controls": controls,
         '[role="status"]': status,
         ".photo-close": close,
       })[selector],
-    querySelectorAll: () => steps,
+    querySelectorAll: (selector) =>
+      selector === "[data-neighbor]" ? neighbors : steps,
     showModal() {
       this.open = true;
     },
@@ -84,7 +105,13 @@ function setup(alt = "写真の説明") {
     element({
       src: `https://images.example/${i}.jpg`,
       alt: `写真${i}`,
-      closest: (selector) => (selector === "figure" ? figure : null),
+      closest(selector) {
+        return selector === "figure"
+          ? figure
+          : selector === "button, a"
+            ? this.button
+            : null;
+      },
       replaceWith(button) {
         this.button = button;
       },
@@ -116,7 +143,11 @@ function setup(alt = "写真の説明") {
     ts.transpileModule(script, {
       compilerOptions: { target: ts.ScriptTarget.ES2022 },
     }).outputText,
-    { document },
+    {
+      document,
+      CustomEvent,
+      window: { matchMedia: () => ({ matches: true }) },
+    },
   );
   document.listeners["astro:page-load"]();
   return {
@@ -125,6 +156,9 @@ function setup(alt = "写真の説明") {
     buttonImage,
     link,
     expanded,
+    viewport,
+    track,
+    neighbors,
     close,
     dialog,
     albumImages,
@@ -152,6 +186,7 @@ test("写真をボタンで開き、画像クリックでは閉じず、背景�
   assert.equal(dialog.open, false);
   assert.equal(expanded.src, undefined);
   assert.equal(button.focused, true);
+  assert.equal(button.scrolled, undefined);
   image.currentSrc = "";
   button.listeners.click({ preventDefault() {} });
   assert.equal(expanded.src, image.src);
@@ -214,4 +249,100 @@ test("地域変更で共通拡大表示の件数を同期し、対象外にな�
   ui.filter.listeners["region-filter-change"]();
   assert.equal(ui.dialog.open, false);
   assert.equal(ui.albumImages[0].button.focused, undefined);
+  assert.equal(ui.albumImages[0].button.scrolled, undefined);
+});
+
+test("ページを越える写真移動は一覧へ通知し、閉じると移動先写真へフォーカスする", () => {
+  const ui = setup();
+  ui.albumImages[5].button.listeners.click({ preventDefault() {} });
+  ui.steps[1].listeners.click();
+  assert.equal(ui.filter.revealed, ui.figures[6]);
+  assert.equal(ui.expanded.alt, "写真6");
+  ui.close.listeners.click();
+  assert.equal(ui.albumImages[6].button.focused, true);
+  assert.equal(ui.albumImages[6].button.scrolled.block, "center");
+  assert.equal(ui.albumImages[6].button.scrolled.behavior, "instant");
+  assert.equal(ui.albumImages[5].button.focused, undefined);
+});
+
+test("拡大画像の左右ドラッグで前後移動し、縦・微小・キャンセル・別ポインターは無視する", () => {
+  const ui = setup();
+  ui.albumImages[5].button.listeners.click({ preventDefault() {} });
+  const start = (properties = {}) =>
+    ui.viewport.listeners.pointerdown({
+      pointerId: 1,
+      clientX: 200,
+      clientY: 100,
+      isPrimary: true,
+      button: 0,
+      ...properties,
+    });
+  const end = (properties = {}) =>
+    ui.viewport.listeners.pointerup({
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+      ...properties,
+    });
+  start();
+  assert.equal(ui.viewport.captured, 1);
+  end();
+  assert.equal(ui.expanded.alt, "写真6");
+  assert.equal(ui.filter.revealed, ui.figures[6]);
+  start();
+  end({ clientX: 300 });
+  assert.equal(ui.expanded.alt, "写真5");
+  for (const finish of [
+    () => end({ clientX: 180 }),
+    () => end({ clientY: 250 }),
+    () => {
+      ui.viewport.listeners.pointercancel();
+      end();
+    },
+    () => {
+      ui.viewport.listeners.lostpointercapture();
+      end();
+    },
+    () => end({ pointerId: 2 }),
+  ]) {
+    start();
+    finish();
+    assert.equal(ui.expanded.alt, "写真5");
+  }
+  ui.viewport.listeners.pointercancel();
+  start({ button: 2 });
+  end();
+  assert.equal(ui.expanded.alt, "写真5");
+  start({ isPrimary: false });
+  end();
+  assert.equal(ui.expanded.alt, "写真5");
+  ui.close.listeners.click();
+  ui.image.button.listeners.click({ preventDefault() {} });
+  start();
+  end();
+  assert.equal(ui.expanded.alt, ui.image.alt);
+});
+
+test("カルーセルは隣の写真を配置し、ドラッグ量に追従して切り替える", () => {
+  const ui = setup();
+  ui.albumImages[5].button.listeners.click({ preventDefault() {} });
+  assert.equal(ui.neighbors[0].src, ui.albumImages[4].src);
+  assert.equal(ui.neighbors[1].src, ui.albumImages[6].src);
+  ui.viewport.listeners.pointerdown({
+    pointerId: 1,
+    clientX: 200,
+    clientY: 100,
+    isPrimary: true,
+    button: 0,
+  });
+  ui.viewport.listeners.pointermove({
+    pointerId: 1,
+    clientX: 100,
+    clientY: 100,
+  });
+  assert.equal(ui.track.style.transform, "translateX(-500px)");
+  ui.viewport.listeners.pointerup({ pointerId: 1, clientX: 100, clientY: 100 });
+  assert.equal(ui.expanded.alt, "写真6");
+  assert.equal(ui.track.style.transform, "");
+  assert.equal(ui.neighbors[1].hidden, true);
 });

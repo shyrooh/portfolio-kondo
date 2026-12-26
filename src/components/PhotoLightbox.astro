@@ -2,7 +2,11 @@
   <button type="button" class="photo-close icon-button" aria-label="写真を閉じる" autofocus>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
   </button>
-  <img alt="" />
+  <div class="photo-viewport"><div class="photo-track">
+    <div class="photo-slide"><img data-neighbor="-1" alt="" aria-hidden="true" draggable="false" /></div>
+    <div class="photo-slide"><img data-expanded alt="" draggable="false" /></div>
+    <div class="photo-slide"><img data-neighbor="1" alt="" aria-hidden="true" draggable="false" /></div>
+  </div></div>
   <div class="album-controls" hidden>
     <button type="button" class="icon-button" data-step="-1" aria-label="前の写真"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
     <p class="meta" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -12,17 +16,28 @@
 <script>
 document.addEventListener("astro:page-load", () => {
   const dialog = document.querySelector<HTMLDialogElement>("#photo-lightbox");
-  const expanded = dialog?.querySelector("img");
+  const expanded = dialog?.querySelector<HTMLImageElement>("[data-expanded]");
   if (!dialog || !expanded) return;
+  const track = dialog.querySelector<HTMLElement>(".photo-track");
+  const viewport = dialog.querySelector<HTMLElement>(".photo-viewport");
+  const neighbors = [...dialog.querySelectorAll<HTMLImageElement>("[data-neighbor]")];
+  let animation: Animation | undefined;
+  let offset = 0;
   let opener: HTMLElement | undefined;
   let active: HTMLImageElement | undefined;
   const controls = dialog.querySelector<HTMLElement>(".album-controls");
   const status = dialog.querySelector<HTMLElement>('[role="status"]');
   const steps = [...dialog.querySelectorAll<HTMLButtonElement>("[data-step]")];
   const photos = [...document.querySelectorAll<HTMLImageElement>(".photo-archive img")];
+  const filter = document.querySelector("region-filter");
   const matches = () => photos.filter(image => image.closest<HTMLElement>("figure")?.dataset.regionMatch !== "false");
   const render = () => {
     if (!active) return;
+    animation?.cancel();
+    animation = undefined;
+    offset = 0;
+    if (track) track.style.transform = "";
+    for (const image of neighbors) { image.hidden = true; image.removeAttribute("src"); }
     expanded.src = active.currentSrc || active.src;
     expanded.alt = active.alt;
     const album = photos.includes(active);
@@ -32,14 +47,36 @@ document.addEventListener("astro:page-load", () => {
     const filtered = matches();
     const index = filtered.indexOf(active);
     if (index < 0) { dialog.close(); return; }
+    for (const image of neighbors) {
+      const photo = filtered[index + Number(image.dataset.neighbor)];
+      image.hidden = !photo;
+      if (photo) image.src = photo.currentSrc || photo.src;
+    }
     if (status) status.textContent = `${index + 1} / ${filtered.length}`;
     for (const step of steps) step.disabled = Number(step.dataset.step) < 0 ? index === 0 : index === filtered.length - 1;
   };
-  const move = (step: number) => {
+  const commitMove = (step: number) => {
     if (!active || !photos.includes(active)) return;
     const filtered = matches();
     active = filtered[Math.max(0, Math.min(filtered.length - 1, filtered.indexOf(active) + step))];
+    if (active) {
+      opener = active.closest<HTMLElement>("button, a") ?? undefined;
+      filter?.dispatchEvent(new CustomEvent("region-filter-reveal", { detail: active.closest("figure") }));
+    }
     render();
+  };
+  const move = (step: number) => {
+    if (!active || !photos.includes(active) || animation) return;
+    const filtered = matches();
+    const index = filtered.indexOf(active);
+    const direction = Math.max(0, Math.min(filtered.length - 1, index + step)) - index;
+    if (!track || !viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { commitMove(direction); return; }
+    const width = viewport.clientWidth;
+    animation = track.animate([
+      { transform: `translateX(${-width + offset}px)` },
+      { transform: `translateX(${(-1 - direction) * width}px)` },
+    ], { duration: 200, easing: "ease-out" });
+    animation.finished.then(() => { animation = undefined; commitMove(direction); }, () => {});
   };
   document.querySelectorAll<HTMLImageElement>(".photo-archive img, gallery-slideshow figure img, .article-body img").forEach(image => {
     if (image.closest("button")) return;
@@ -63,6 +100,29 @@ document.addEventListener("astro:page-load", () => {
       dialog.showModal();
     });
   });
+  let swipe: { id: number; x: number; y: number } | undefined;
+  viewport?.addEventListener("pointerdown", event => {
+    if (!active || !photos.includes(active) || animation || !event.isPrimary || event.button !== 0) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    viewport.setPointerCapture(event.pointerId);
+  });
+  viewport?.addEventListener("pointermove", event => {
+    if (!swipe || swipe.id !== event.pointerId || !track) return;
+    const dx = event.clientX - swipe.x;
+    if (Math.abs(dx) <= Math.abs(event.clientY - swipe.y)) return;
+    offset = Math.max(-viewport.clientWidth, Math.min(viewport.clientWidth, dx));
+    track.style.transform = `translateX(${-viewport.clientWidth + offset}px)`;
+  });
+  viewport?.addEventListener("pointerup", event => {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    move(Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : -1) : 0);
+  });
+  const cancelSwipe = () => { if (swipe) { swipe = undefined; move(0); } };
+  viewport?.addEventListener("pointercancel", cancelSwipe);
+  viewport?.addEventListener("lostpointercapture", cancelSwipe);
   for (const step of steps) step.addEventListener("click", () => move(Number(step.dataset.step)));
   dialog.addEventListener("keydown", event => {
     if (active && photos.includes(active) && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
@@ -70,14 +130,24 @@ document.addEventListener("astro:page-load", () => {
       move(event.key === "ArrowLeft" ? -1 : 1);
     }
   });
-  document.querySelector("region-filter")?.addEventListener("region-filter-change", () => { if (dialog.open) render(); });
+  filter?.addEventListener("region-filter-change", () => { if (dialog.open) render(); });
   dialog.querySelector(".photo-close")?.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
+    animation?.cancel();
+    animation = undefined;
+    offset = 0;
+    if (track) track.style.transform = "";
+    for (const image of neighbors) { image.removeAttribute("src"); image.hidden = true; }
     expanded.removeAttribute("src");
     expanded.alt = "";
+    swipe = undefined;
+    const album = active && photos.includes(active);
     active = undefined;
-    if (!opener?.closest<HTMLElement>("figure")?.hidden) opener?.focus({ preventScroll: true });
+    if (opener && !opener.closest<HTMLElement>("figure")?.hidden) {
+      opener.focus({ preventScroll: true });
+      if (album) opener.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    }
   });
 });
 </script>
@@ -87,8 +157,13 @@ document.addEventListener("astro:page-load", () => {
 dialog { position:fixed; inset:0; width:100vw; height:100%; height:100dvh; max-width:none; max-height:none; margin:0; border:0; padding:72px 16px 16px; background:#000; color:var(--ink); }
 dialog[open] { display:grid; place-items:center; }
 dialog::backdrop { background:#000; }
-dialog > img { width:auto; height:auto; max-width:100%; max-height:calc(100vh - 88px); max-height:calc(100dvh - 88px); object-fit:contain; }
-dialog[data-album] > img { max-height:calc(100dvh - 152px); }
+.photo-viewport { width:100%; min-width:0; overflow:hidden; }
+.photo-track { display:flex; width:300%; transform:translateX(calc(-100% / 3)); }
+.photo-slide { flex:0 0 calc(100% / 3); min-width:0; display:flex; align-items:center; justify-content:center; }
+.photo-slide img { width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 88px); object-fit:contain; user-select:none; }
+dialog[data-album] .photo-slide img { max-height:calc(100dvh - 152px); }
+dialog[data-album] .photo-viewport { touch-action:pan-y pinch-zoom; cursor:grab; }
+dialog[data-album] .photo-viewport:active { cursor:grabbing; }
 .album-controls { position:absolute; bottom:16px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .album-controls svg { display:block; }
 .photo-close { position:absolute; top:16px; right:16px; background:#000; }

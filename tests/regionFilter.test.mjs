@@ -111,8 +111,7 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
     "[data-reset]": reset,
   };
   let Component;
-  class Element {
-    dispatchEvent() {}
+  class Element extends EventTarget {
     dataset = { pageSize: String(pageSize), label: "写真" };
     querySelector(selector) {
       return selectors[selector];
@@ -128,6 +127,7 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
     {
       HTMLElement: Element,
       Event,
+      CustomEvent,
       URL,
       window: browser,
       document: { createElement: () => element() },
@@ -139,8 +139,10 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
       },
     },
   );
-  new Component().connectedCallback();
+  const filter = new Component();
+  filter.connectedCallback();
   return {
+    filter,
     browser,
     media,
     country,
@@ -292,4 +294,33 @@ test("アルバム対象はページ内の6枚に限定せず地域の全写真�
   ui.region.change();
   assert.equal(ui.items[6].dataset.regionMatch, "false");
   assert.equal(ui.items[7].dataset.regionMatch, "true");
+});
+
+test("拡大写真に合わせて一覧ページとURLを前後に同期し、地域とスクロール位置を保つ", () => {
+  const ui = setup(6, "?country=ウクライナ&region=ハルキウ");
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[6] }),
+  );
+  assert.equal(ui.items[6].hidden, false);
+  assert.equal(ui.items[0].hidden, true);
+  assert.equal(new URL(ui.browser.location.href).searchParams.get("page"), "2");
+  assert.equal(ui.pages.children[1].attributes["aria-current"], "page");
+  assert.equal(ui.region.value, "ハルキウ");
+  assert.equal(ui.browser.scrollTop, 500);
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[5] }),
+  );
+  assert.equal(ui.items[5].hidden, false);
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[7] }),
+  );
+  assert.equal(ui.items[7].hidden, true);
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
 });
