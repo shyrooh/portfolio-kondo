@@ -26,7 +26,7 @@ function element(properties = {}) {
     ...properties,
   };
 }
-function setup() {
+function setup(alt = "写真の説明") {
   const expanded = element();
   const close = element();
   const dialog = element({
@@ -42,7 +42,7 @@ function setup() {
   const image = element({
     currentSrc: "https://images.example/photo.jpg",
     src: "https://images.example/fallback.jpg",
-    alt: "写真の説明",
+    alt,
     closest: () => false,
     replaceWith(button) {
       this.button = button;
@@ -88,6 +88,7 @@ test("写真をボタンで開き、画像クリックでは閉じず、背景�
   const { image, expanded, close, dialog } = setup();
   const button = image.button;
   assert.equal(button.child, image);
+  assert.equal(button.attributes["aria-label"], "写真の説明を拡大表示");
   assert.equal(button.attributes["aria-haspopup"], "dialog");
   button.listeners.click({ preventDefault() {} });
   assert.equal(dialog.open, true);
@@ -109,6 +110,7 @@ test("写真をボタンで開き、画像クリックでは閉じず、背景�
 test("記事写真の既存リンクでも開け、修飾キー付きリンク操作と既存ボタンは維持する", () => {
   const { link, linkedImage, buttonImage, expanded, dialog } = setup();
   assert.equal(buttonImage.button, undefined);
+  assert.equal(link.attributes["aria-label"], "リンク付き写真を拡大表示");
   link.listeners.click({ metaKey: true });
   assert.equal(dialog.open, undefined);
   let prevented = false;
@@ -120,4 +122,9 @@ test("記事写真の既存リンクでも開け、修飾キー付きリンク�
   assert.equal(prevented, true);
   assert.equal(dialog.open, true);
   assert.equal(expanded.src, linkedImage.src);
+});
+
+test("代替テキストがない写真にも拡大操作の名前を付ける", () => {
+  const { image } = setup("");
+  assert.equal(image.button.attributes["aria-label"], "写真を拡大表示");
 });

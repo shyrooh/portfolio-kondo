@@ -16,7 +16,7 @@ document.addEventListener("astro:page-load", () => {
     const button: HTMLElement = link || document.createElement("button");
     if (!link) button.setAttribute("type", "button");
     button.classList.add("photo-zoom");
-    button.setAttribute("aria-label", "写真を拡大表示");
+    button.setAttribute("aria-label", image.alt.trim() ? `${image.alt}を拡大表示` : "写真を拡大表示");
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-controls", "photo-lightbox");
     if (!link) {
