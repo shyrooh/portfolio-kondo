@@ -84,9 +84,18 @@ img {
   z-index: 10;
   background: var(--bg);
   transform: translateY(-100%);
+  transition: transform 280ms ease-out;
 }
 .site-header.scroll-header:is(.is-visible, :focus-within) {
   transform: none;
+}
+.site-header.scroll-header:focus-within {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header.scroll-header {
+    transition: none;
+  }
 }
 .header-inner {
   height: 88px;
