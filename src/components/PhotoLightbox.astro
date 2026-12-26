@@ -1,0 +1,52 @@
+<dialog id="photo-lightbox" aria-label="写真の拡大表示">
+  <button type="button" class="photo-close icon-button" aria-label="写真を閉じる" autofocus>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+  </button>
+  <img alt="" />
+</dialog>
+<script>
+document.addEventListener("astro:page-load", () => {
+  const dialog = document.querySelector<HTMLDialogElement>("#photo-lightbox");
+  const expanded = dialog?.querySelector("img");
+  if (!dialog || !expanded) return;
+  let opener: HTMLElement | undefined;
+  document.querySelectorAll<HTMLImageElement>(".photo-archive img, gallery-slideshow figure img, .article-body img").forEach(image => {
+    if (image.closest("button")) return;
+    const link = image.closest("a");
+    const button: HTMLElement = link || document.createElement("button");
+    if (!link) button.setAttribute("type", "button");
+    button.classList.add("photo-zoom");
+    button.setAttribute("aria-label", image.alt.trim() ? `${image.alt}を拡大表示` : "写真を拡大表示");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", "photo-lightbox");
+    if (!link) {
+      image.replaceWith(button);
+      button.append(image);
+    }
+    button.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+      event.preventDefault();
+      opener = button;
+      expanded.src = image.currentSrc || image.src;
+      expanded.alt = image.alt;
+      dialog.showModal();
+    });
+  });
+  dialog.querySelector(".photo-close")?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => {
+    expanded.removeAttribute("src");
+    expanded.alt = "";
+    opener?.focus({ preventScroll: true });
+  });
+});
+</script>
+<style>
+:global(html:has(#photo-lightbox[open])) { scrollbar-gutter:auto; }
+:global(.photo-zoom) { display:block; width:100%; border:0; padding:0; background:transparent; cursor:zoom-in; }
+dialog { position:fixed; inset:0; width:100vw; height:100%; height:100dvh; max-width:none; max-height:none; margin:0; border:0; padding:72px 16px 16px; background:#000; color:var(--ink); }
+dialog[open] { display:grid; place-items:center; }
+dialog::backdrop { background:#000; }
+dialog > img { width:auto; height:auto; max-width:100%; max-height:calc(100vh - 88px); max-height:calc(100dvh - 88px); object-fit:contain; }
+.photo-close { position:absolute; top:16px; right:16px; background:#000; }
+</style>

@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
+import PhotoLightbox from "../components/PhotoLightbox.astro";
 import NavigationLink from "../components/NavigationLink.astro";
 import { getCms } from "../lib/microcms";
 const { profile } = await getCms();
@@ -30,6 +31,7 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === hr
 <dialog id="mobile-menu"><div class="wrap menu-header"><a class="identity" href="/">{siteName}</a><button class="icon-button menu-close" aria-label="メニューを閉じる" type="button">×</button></div><nav class="wrap" aria-label="モバイルナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav></dialog>
 <main id="main"><slot />{navigation.some(([, href]) => isCurrent(href!)) && <nav class="wrap page-return" aria-label="ホームへ戻る"><NavigationLink href="/" label="Back to Home" back /></nav>}</main>
 <footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><nav aria-label="フッターナビゲーション">{navigation.map(([label, href]) => <a href={href} class:list={[{ button: href === "/contact/" }]}>{label}{href === "/contact/" && <span aria-hidden="true">→</span>}</a>)}</nav><div class="mobile-footer-contact"><a class="button secondary" href="/contact/">Contact</a></div></footer>
+<PhotoLightbox />
 <script>
 document.addEventListener("astro:page-load", () => {
 const header = document.querySelector<HTMLElement>("[data-reveal-on-scroll]");
