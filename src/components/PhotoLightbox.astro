@@ -21,27 +21,34 @@ document.addEventListener("astro:page-load", () => {
   const track = dialog.querySelector<HTMLElement>(".photo-track");
   const viewport = dialog.querySelector<HTMLElement>(".photo-viewport");
   const neighbors = [...dialog.querySelectorAll<HTMLImageElement>("[data-neighbor]")];
+  const controls = dialog.querySelector<HTMLElement>(".album-controls");
+  const status = dialog.querySelector<HTMLElement>('[role="status"]');
+  if (!track || !viewport || !controls || !status) return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let swipe: { id: number; x: number; y: number } | undefined;
   let animation: Animation | undefined;
   let offset = 0;
   let opener: HTMLElement | undefined;
   let active: HTMLImageElement | undefined;
-  const controls = dialog.querySelector<HTMLElement>(".album-controls");
-  const status = dialog.querySelector<HTMLElement>('[role="status"]');
   const steps = [...dialog.querySelectorAll<HTMLButtonElement>("[data-step]")];
   const photos = [...document.querySelectorAll<HTMLImageElement>(".photo-archive img")];
   const filter = document.querySelector("region-filter");
   const matches = () => photos.filter(image => image.closest<HTMLElement>("figure")?.dataset.regionMatch !== "false");
-  const render = () => {
-    if (!active) return;
+  const resetTrack = () => {
     animation?.cancel();
     animation = undefined;
+    swipe = undefined;
     offset = 0;
-    if (track) track.style.transform = "";
+    track.style.transform = "";
     for (const image of neighbors) { image.hidden = true; image.removeAttribute("src"); }
+  };
+  const render = () => {
+    if (!active) return;
+    resetTrack();
     expanded.src = active.currentSrc || active.src;
     expanded.alt = active.alt;
     const album = photos.includes(active);
-    if (controls) controls.hidden = !album;
+    controls.hidden = !album;
     dialog.toggleAttribute("data-album", album);
     if (!album) return;
     const filtered = matches();
@@ -52,7 +59,7 @@ document.addEventListener("astro:page-load", () => {
       image.hidden = !photo;
       if (photo) image.src = photo.currentSrc || photo.src;
     }
-    if (status) status.textContent = `${index + 1} / ${filtered.length}`;
+    status.textContent = `${index + 1} / ${filtered.length}`;
     for (const step of steps) step.disabled = Number(step.dataset.step) < 0 ? index === 0 : index === filtered.length - 1;
   };
   const commitMove = (step: number) => {
@@ -70,12 +77,13 @@ document.addEventListener("astro:page-load", () => {
     const filtered = matches();
     const index = filtered.indexOf(active);
     const direction = Math.max(0, Math.min(filtered.length - 1, index + step)) - index;
-    if (!track || !viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { commitMove(direction); return; }
+    if (reducedMotion.matches) { commitMove(direction); return; }
     const width = viewport.clientWidth;
     animation = track.animate([
       { transform: `translateX(${-width + offset}px)` },
       { transform: `translateX(${(-1 - direction) * width}px)` },
     ], { duration: 200, easing: "ease-out" });
+    // Closing or changing the filter cancels the pending slide.
     animation.finished.then(() => { animation = undefined; commitMove(direction); }, () => {});
   };
   document.querySelectorAll<HTMLImageElement>(".photo-archive img, gallery-slideshow figure img, .article-body img").forEach(image => {
@@ -100,20 +108,19 @@ document.addEventListener("astro:page-load", () => {
       dialog.showModal();
     });
   });
-  let swipe: { id: number; x: number; y: number } | undefined;
-  viewport?.addEventListener("pointerdown", event => {
+  viewport.addEventListener("pointerdown", event => {
     if (!active || !photos.includes(active) || animation || !event.isPrimary || event.button !== 0) return;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
     viewport.setPointerCapture(event.pointerId);
   });
-  viewport?.addEventListener("pointermove", event => {
-    if (!swipe || swipe.id !== event.pointerId || !track) return;
+  viewport.addEventListener("pointermove", event => {
+    if (!swipe || swipe.id !== event.pointerId) return;
     const dx = event.clientX - swipe.x;
     if (Math.abs(dx) <= Math.abs(event.clientY - swipe.y)) return;
     offset = Math.max(-viewport.clientWidth, Math.min(viewport.clientWidth, dx));
     track.style.transform = `translateX(${-viewport.clientWidth + offset}px)`;
   });
-  viewport?.addEventListener("pointerup", event => {
+  viewport.addEventListener("pointerup", event => {
     if (!swipe || swipe.id !== event.pointerId) return;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
@@ -121,8 +128,8 @@ document.addEventListener("astro:page-load", () => {
     move(Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : -1) : 0);
   });
   const cancelSwipe = () => { if (swipe) { swipe = undefined; move(0); } };
-  viewport?.addEventListener("pointercancel", cancelSwipe);
-  viewport?.addEventListener("lostpointercapture", cancelSwipe);
+  viewport.addEventListener("pointercancel", cancelSwipe);
+  viewport.addEventListener("lostpointercapture", cancelSwipe);
   for (const step of steps) step.addEventListener("click", () => move(Number(step.dataset.step)));
   dialog.addEventListener("keydown", event => {
     if (active && photos.includes(active) && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
@@ -134,14 +141,9 @@ document.addEventListener("astro:page-load", () => {
   dialog.querySelector(".photo-close")?.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
-    animation?.cancel();
-    animation = undefined;
-    offset = 0;
-    if (track) track.style.transform = "";
-    for (const image of neighbors) { image.removeAttribute("src"); image.hidden = true; }
+    resetTrack();
     expanded.removeAttribute("src");
     expanded.alt = "";
-    swipe = undefined;
     const album = active && photos.includes(active);
     active = undefined;
     if (opener && !opener.closest<HTMLElement>("figure")?.hidden) {

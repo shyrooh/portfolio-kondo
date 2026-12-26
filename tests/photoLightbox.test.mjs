@@ -35,7 +35,7 @@ function element(properties = {}) {
     ...properties,
   };
 }
-function setup(alt = "写真の説明") {
+function setup(alt = "写真の説明", reducedMotion = true) {
   const expanded = element();
   const viewport = element({
     clientWidth: 400,
@@ -43,7 +43,24 @@ function setup(alt = "写真の説明") {
       this.captured = id;
     },
   });
-  const track = element({ style: {} });
+  const track = element({
+    style: {},
+    animate(frames, options) {
+      let finish, cancel;
+      const finished = new Promise((resolve, reject) => {
+        finish = resolve;
+        cancel = reject;
+      });
+      this.animation = {
+        frames,
+        options,
+        finished,
+        finish,
+        cancel: () => cancel(new Error("cancelled")),
+      };
+      return this.animation;
+    },
+  });
   const neighbors = [-1, 1].map((step) =>
     element({ dataset: { neighbor: String(step) } }),
   );
@@ -146,7 +163,7 @@ function setup(alt = "写真の説明") {
     {
       document,
       CustomEvent,
-      window: { matchMedia: () => ({ matches: true }) },
+      window: { matchMedia: () => ({ matches: reducedMotion }) },
     },
   );
   document.listeners["astro:page-load"]();
@@ -345,4 +362,23 @@ test("カルーセルは隣の写真を配置し、ドラッグ量に追従し�
   assert.equal(ui.expanded.alt, "写真6");
   assert.equal(ui.track.style.transform, "");
   assert.equal(ui.neighbors[1].hidden, true);
+});
+
+test("アニメーション完了で写真を確定し、途中で閉じた場合は移動を取り消す", async () => {
+  const ui = setup("写真の説明", false);
+  ui.albumImages[5].button.listeners.click({ preventDefault() {} });
+  ui.steps[1].listeners.click();
+  assert.equal(ui.expanded.alt, "写真5");
+  assert.equal(ui.track.animation.frames[1].transform, "translateX(-800px)");
+  ui.track.animation.finish();
+  await Promise.resolve();
+  assert.equal(ui.expanded.alt, "写真6");
+  assert.equal(ui.filter.revealed, ui.figures[6]);
+  ui.steps[0].listeners.click();
+  ui.close.listeners.click();
+  await Promise.resolve();
+  assert.equal(ui.expanded.src, undefined);
+  assert.equal(ui.dialog.open, false);
+  assert.equal(ui.albumImages[6].button.focused, true);
+  assert.equal(ui.track.style.transform, "");
 });
