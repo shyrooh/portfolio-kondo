@@ -44,6 +44,7 @@ function setup(length = 3, book = false) {
   }));
   const listeners = {};
   class Element {
+    dataset = {};
     querySelectorAll(selector) {
       return selector === "figure"
         ? slides
