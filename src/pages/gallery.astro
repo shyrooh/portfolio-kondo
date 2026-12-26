@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
-import RegionFilter from "../components/RegionFilter.astro";
-import PhotoArchive from "../components/PhotoArchive.astro";
+import PhotoBooks from "../components/PhotoBooks.astro";
 import { getCms } from "../lib/microcms";
-const { regionGroups, gallery } = await getCms();
+import { photoAlbums } from "../lib/photoAlbums";
+const { locations, gallery } = await getCms();
+const albums = photoAlbums(gallery, locations);
 ---
-<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><RegionFilter groups={regionGroups} label="写真" count={gallery.length} pageSize={6}><PhotoArchive photos={gallery} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><PhotoBooks albums={albums} /></div></BaseLayout>

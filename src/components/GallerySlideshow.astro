@@ -1,26 +1,47 @@
 ---
+import PhotoArchive from "./PhotoArchive.astro";
 import { formatTakenDate, locationLabel, type Photo } from "../lib/microcms";
-interface Props { photos: Photo[]; }
-const { photos } = Astro.props;
+interface Props { photos: Photo[]; book?: boolean; }
+const { photos, book = false } = Astro.props;
 ---
-{photos.length > 0 && <gallery-slideshow role="region" aria-label="選択写真" aria-roledescription="カルーセル" tabindex="0"><div id="gallery-slides">{photos.map((photo, index) => <figure hidden={index !== 0}><img src={photo.photo} alt={photo.photoAlt} width={photo.width} height={photo.height} loading="lazy" /><figcaption class="meta"><span>{locationLabel(photo.locations)}</span>{photo.takenDate && <span class="taken-date">{formatTakenDate(photo.takenDate)}</span>}</figcaption></figure>)}</div><div class="slide-controls" hidden><button class="icon-button" type="button" data-step="-1" aria-label="前の写真" aria-controls="gallery-slides"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button><span class="meta" role="status" aria-live="polite" aria-atomic="true">01 / {String(photos.length).padStart(2,"0")}</span><button class="icon-button" type="button" data-step="1" aria-label="次の写真" aria-controls="gallery-slides"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button></div></gallery-slideshow>}
+{photos.length > 0 && <gallery-slideshow class:list={[{ book }]} role="region" aria-label={book ? "地域の写真" : "選択写真"} aria-roledescription="カルーセル" tabindex="0">{book && <div class="book-bar" style={`--report-rows:${Math.max(1, ...photos.map(photo => photo.relatedReports.length))}`}><slot name="heading" /><nav class="current-reports" data-current-reports aria-label="掲載レポート" hidden></nav></div>}<div id="gallery-slides">{book ? <PhotoArchive photos={photos} /> : photos.map((photo, index) => <figure hidden={index !== 0}><img src={photo.photo} alt={photo.photoAlt} width={photo.width} height={photo.height} loading="lazy" /><figcaption class="meta"><span>{locationLabel(photo.locations)}</span>{photo.takenDate && <span class="taken-date">{formatTakenDate(photo.takenDate)}</span>}</figcaption></figure>)}</div><div class="slide-controls" hidden><button class="icon-button" type="button" data-step="-1" aria-label="前の写真" aria-controls="gallery-slides"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button><span class="meta" role="status" aria-live="polite" aria-atomic="true">01 / {String(photos.length).padStart(2,"0")}</span><button class="icon-button" type="button" data-step="1" aria-label="次の写真" aria-controls="gallery-slides"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button></div></gallery-slideshow>}
 <script>
 class GallerySlideshow extends HTMLElement {
 connectedCallback() {
 const slides = [...this.querySelectorAll("figure")];
+const currentReports = this.querySelector<HTMLElement>("[data-current-reports]");
+const reportLinks = currentReports ? slides.map(slide => [...slide.querySelectorAll<HTMLAnchorElement>(".photo-reports a")]) : [];
+if (currentReports) this.querySelectorAll<HTMLElement>(".photo-reports").forEach(links => links.hidden = true);
 const status = this.querySelector('[role="status"]');
 let index = 0;
-const move = (step: number) => { index = (index + step + slides.length) % slides.length; slides.forEach((slide, i) => slide.hidden = i !== index); if(status) status.textContent = `${String(index+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`; };
+const move = (step: number) => {
+  index = (index + step + slides.length) % slides.length;
+  slides.forEach((slide, i) => slide.hidden = i !== index);
+  if (status) status.textContent = `${String(index+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
+  if (currentReports) {
+    currentReports.replaceChildren(...reportLinks[index]!.map(link => link.cloneNode(true)));
+    currentReports.hidden = reportLinks[index]!.length === 0;
+  }
+};
+this.addEventListener("gallery-slideshow-reveal", event => {
+  if (!(event instanceof CustomEvent)) return;
+  const target = slides.indexOf(event.detail);
+  if (target >= 0) move(target - index);
+});
 this.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(button => button.addEventListener("click", () => move(Number(button.dataset.step))));
 this.addEventListener("keydown", event => { if(event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); move(event.key === "ArrowLeft" ? -1 : 1); } });
 let start = 0;
 this.addEventListener("touchstart", event => { start = event.changedTouches[0]?.clientX ?? 0; }, {passive:true});
 this.addEventListener("touchend", event => { const delta = (event.changedTouches[0]?.clientX ?? start) - start; if(Math.abs(delta)>50) move(delta<0 ? 1 : -1); }, {passive:true});
+move(0);
+this.dataset.ready = "true";
 this.querySelector<HTMLElement>(".slide-controls")!.hidden = slides.length < 2;
 }
 }
 if(!customElements.get("gallery-slideshow")) customElements.define("gallery-slideshow", GallerySlideshow);
 </script>
 <style>
-gallery-slideshow { display:block; width:100%; margin-inline:auto; text-align:left; touch-action:pan-y; } figcaption { margin-top:8px; display:flex; justify-content:space-between; gap:16px; overflow-wrap:anywhere; } .taken-date { flex-shrink:0; white-space:nowrap; } .slide-controls svg { display:block; flex-shrink:0; } .slide-controls { display:flex; align-items:center; justify-content:space-between; margin-top:16px; } @media(max-width:700px) { figcaption { font-size:12px; } }
+gallery-slideshow { display:block; width:100%; margin-inline:auto; text-align:left; touch-action:pan-y; } figcaption { margin-top:8px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; overflow-wrap:anywhere; } .taken-date { flex-shrink:0; white-space:nowrap; } .slide-controls svg { display:block; flex-shrink:0; } .slide-controls { display:flex; align-items:center; justify-content:space-between; margin-top:16px; } .book-bar { display:grid; grid-template-columns:minmax(0,1fr) 216px; min-height:max(60px,calc(var(--report-rows) * 52px - 8px)); align-items:center; gap:24px; margin-bottom:24px; } .current-reports { display:flex; flex-direction:column; align-items:end; gap:8px; } .current-reports :global(.text-link) { padding-inline:0; white-space:nowrap; } .book { --photo-height:min(52dvh,640px); } .book :global(.photo-archive) { display:block; padding-top:0; }
+/* 非表示の写真も説明欄の高さを確保し、横ボタンの位置をそろえる。 */
+.book[data-ready] :global(.photo-archive) { display:grid; grid-template-columns:minmax(0,1fr); } .book[data-ready] :global(.photo-archive figure) { grid-area:1/1; } .book[data-ready] :global(.photo-archive figure[hidden]) { display:block !important; visibility:hidden; } .book[data-ready] :global(.photo-archive figure[hidden])::before { content:""; display:block; height:var(--photo-height); } .book[data-ready] :global(.photo-archive figure[hidden] > img), .book[data-ready] :global(.photo-archive figure[hidden] .photo-zoom) { display:none; } .book :global(.photo-archive .photo-zoom) { display:grid; place-items:center; height:var(--photo-height); } .book :global(.photo-archive .photo-zoom-frame img) { width:auto; height:auto; max-width:100%; max-height:var(--photo-height); object-fit:contain; } @media(max-width:700px) { figcaption { font-size:12px; } .book-bar { grid-template-columns:minmax(0,1fr) 164px; min-height:max(44px,calc(var(--report-rows) * 52px - 8px)); gap:12px; } .current-reports :global(.text-link) { font-size:12px; } }
 </style>
