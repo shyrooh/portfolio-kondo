@@ -11,6 +11,7 @@ export type Photo = {
   height: number;
   takenDate: string;
   locations: Location[];
+  relatedReports: Pick<Report, "id" | "title">[];
 };
 export type Report = {
   id: string;
@@ -278,24 +279,6 @@ export async function loadCms(
   );
   const resolveLocations = (value: unknown) =>
     references(value).flatMap((ref) => locations.filter((v) => v.id === ref));
-  const gallery: Photo[] = rawGallery
-    .map((v) => {
-      const image = media(v.photo);
-      if (!image.url) throw new Error("CMS gallery: missing photo");
-      return {
-        id: id(v.id),
-        title: text(v.title),
-        photo: image.url,
-        photoAlt: text(v.photoAlt, true),
-        width: image.width,
-        height: image.height,
-        takenDate: text(v.takenDate),
-        locations: resolveLocations(v.location),
-      };
-    })
-    .sort((a, b) =>
-      takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
-    );
   const reports: Report[] = rawReports
     .map((v) => {
       const publishedAt = text(v.publishedAt, true);
@@ -330,6 +313,33 @@ export async function loadCms(
       (a, b) =>
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
+    );
+  const reportLinks = new Map(
+    reports.map(({ id, title }) => [id, { id, title }]),
+  );
+  const gallery: Photo[] = rawGallery
+    .map((v) => {
+      const image = media(v.photo);
+      if (!image.url) throw new Error("CMS gallery: missing photo");
+      return {
+        id: id(v.id),
+        title: text(v.title),
+        photo: image.url,
+        photoAlt: text(v.photoAlt, true),
+        width: image.width,
+        height: image.height,
+        takenDate: text(v.takenDate),
+        locations: resolveLocations(v.location),
+        relatedReports: [...new Set(references(v.relatedReports))].flatMap(
+          (ref) => {
+            const report = reportLinks.get(ref);
+            return report ? [report] : [];
+          },
+        ),
+      };
+    })
+    .sort((a, b) =>
+      takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
     );
   const profile = Object.fromEntries(
     [

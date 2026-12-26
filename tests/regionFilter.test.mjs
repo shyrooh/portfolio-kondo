@@ -35,13 +35,7 @@ function element(properties = {}) {
   };
 }
 
-function setup(
-  pageSize = 0,
-  query = "",
-  itemCount = 9,
-  narrow = false,
-  withReportsLink = true,
-) {
+function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
   const media = {
     matches: narrow,
     addEventListener(_event, listener) {
@@ -92,7 +86,6 @@ function setup(
   const previous = element();
   const next = element();
   const reset = element();
-  const reportsLink = element({ href: "/reports/?country=" });
   const items = Array.from({ length: itemCount }, (_, index) =>
     element({
       dataset: {
@@ -106,7 +99,6 @@ function setup(
     }),
   );
   const selectors = {
-    "[data-reports-link] a": withReportsLink ? reportsLink : null,
     ".region-controls": controls,
     "[data-country-select]": country,
     "[data-region-select]": region,
@@ -148,7 +140,6 @@ function setup(
   new Component().connectedCallback();
   return {
     browser,
-    reportsLink,
     media,
     country,
     region,
@@ -285,38 +276,4 @@ test("30ページでも先頭・末尾・現在前後を残して省略し、SP�
   assert.deepEqual(labels(mobile), ["1", "…", "15", "…", "30"]);
   mobile.next.click();
   assert.deepEqual(labels(mobile), ["1", "…", "16", "…", "30"]);
-});
-
-test("Reportsへの導線は有効な国・地域だけを引き継ぎ、ページ番号は渡さない", () => {
-  const ui = setup(6, "?country=ウクライナ&region=ハルキウ&page=2&extra=value");
-  const destination = () =>
-    new URL(ui.reportsLink.href, ui.browser.location.href);
-  assert.equal(destination().pathname, "/reports/");
-  assert.deepEqual(
-    [...destination().searchParams],
-    [
-      ["country", "ウクライナ"],
-      ["region", "ハルキウ"],
-    ],
-  );
-  const reports = setup(0, destination().search, 9, false, false);
-  assert.equal(reports.country.value, "ウクライナ");
-  assert.equal(reports.region.value, "ハルキウ");
-  assert.equal(reports.count.textContent, "7件の写真");
-  ui.region.value = "リヴィウ";
-  ui.region.change();
-  assert.equal(ui.empty.hidden, false);
-  assert.equal(destination().searchParams.get("region"), "リヴィウ");
-  ui.country.value = "別の国";
-  ui.country.change();
-  assert.deepEqual([...destination().searchParams], [["country", "別の国"]]);
-  ui.reset.click();
-  assert.deepEqual([...destination().searchParams], [["country", ""]]);
-  assert.equal(
-    setup(
-      6,
-      "?country=ウクライナ&region=存在しない地域",
-    ).reportsLink.href.includes("region="),
-    false,
-  );
 });

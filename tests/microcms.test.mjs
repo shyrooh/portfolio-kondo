@@ -275,3 +275,45 @@ test("Galleryは撮影時期の新しい順、同じ月の年月のみは日付�
     "2026年4月",
   );
 });
+
+test("写真の掲載レポートは明示された公開記事だけを選択順に解決する", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [report, { ...report, id: "another", title: "別の記事" }],
+      gallery: [
+        {
+          ...photo,
+          id: "linked",
+          relatedReports: [
+            { id: "another" },
+            { id: "report" },
+            { id: "another" },
+            null,
+            { id: "unpublished" },
+          ],
+        },
+        { ...photo, id: "unlinked" },
+        { ...photo, id: "empty", relatedReports: [] },
+        { ...photo, id: "null", relatedReports: null },
+        {
+          ...photo,
+          id: "unpublished",
+          relatedReports: [{ id: "unpublished" }],
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(data.gallery[0].relatedReports, [
+    { id: "another", title: "別の記事" },
+    { id: "report", title: "記事" },
+  ]);
+  for (const photo of data.gallery.slice(1))
+    assert.deepEqual(photo.relatedReports, []);
+  for (const relatedReports of ["report", [{ id: "../invalid" }], [{}]]) {
+    await assert.rejects(
+      loadCms(env, api({ gallery: [{ ...photo, relatedReports }] })),
+      /array|content ID|text/,
+    );
+  }
+});
