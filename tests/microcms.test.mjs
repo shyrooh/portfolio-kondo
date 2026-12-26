@@ -276,44 +276,70 @@ test("Galleryは撮影時期の新しい順、同じ月の年月のみは日付�
   );
 });
 
-test("写真の掲載レポートは明示された公開記事だけを選択順に解決する", async () => {
+test("本文・アイキャッチの同一CMS画像から掲載記事を重複なく公開順で求める", async () => {
+  const source =
+    "https://images.microcms-assets.io/assets/service/asset/photo.jpg";
   const data = await loadCms(
     env,
     api({
-      reports: [report, { ...report, id: "another", title: "別の記事" }],
+      reports: [
+        {
+          ...report,
+          id: "body",
+          title: "本文に掲載",
+          content: `<figure><IMG ALT="写真" SRC='${source}?w=800&amp;fit=crop'></figure><p><img src="${source}?h=400" /></p>`,
+        },
+        {
+          ...report,
+          id: "cover",
+          title: "表紙と本文に掲載",
+          publishedAt: "2026-06-12T16:00:00Z",
+          eyecatch: { ...image, url: `${source}?w=1200#cover` },
+          content: `<img src="${source}">`,
+        },
+      ],
       gallery: [
-        {
-          ...photo,
-          id: "linked",
-          relatedReports: [
-            { id: "another" },
-            { id: "report" },
-            { id: "another" },
-            null,
-            { id: "unpublished" },
-          ],
-        },
-        { ...photo, id: "unlinked" },
-        { ...photo, id: "empty", relatedReports: [] },
-        { ...photo, id: "null", relatedReports: null },
-        {
-          ...photo,
-          id: "unpublished",
-          relatedReports: [{ id: "unpublished" }],
-        },
+        { ...photo, photo: { ...image, url: `${source}?w=1600&fit=max` } },
       ],
     }),
   );
   assert.deepEqual(data.gallery[0].relatedReports, [
-    { id: "another", title: "別の記事" },
+    { id: "cover", title: "表紙と本文に掲載" },
+    { id: "body", title: "本文に掲載" },
+  ]);
+});
+
+test("同名ファイル・同じ地域・別アセット・本文中のURL文字列では掲載先を作らない", async () => {
+  const source =
+    "https://images.microcms-assets.io/assets/service/asset/photo.jpg";
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          content: `<p>${source}</p><a href="${source}">画像へのリンク</a><img src="https://images.microcms-assets.io/assets/service/other/photo.jpg"><img src="https://images.microcms-assets.io.evil.test/assets/service/asset/photo.jpg"><img src="http://images.microcms-assets.io/assets/service/asset/photo.jpg"><script><img src="${source}"></script><p>&lt;img src="${source}"&gt;</p>`,
+        },
+      ],
+      gallery: [
+        {
+          ...photo,
+          photo: { ...image, url: source },
+          relatedReports: [{ id: "report" }],
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(data.gallery[0].relatedReports, []);
+});
+
+test("記事での画像追加・削除に応じて変わり、記事0件・本文空欄でも扱える", async () => {
+  const published = { ...report, content: `<img src="${image.url}">` };
+  const load = (reports) => loadCms(env, api({ reports, gallery: [photo] }));
+  assert.deepEqual((await load([published])).gallery[0].relatedReports, [
     { id: "report", title: "記事" },
   ]);
-  for (const photo of data.gallery.slice(1))
-    assert.deepEqual(photo.relatedReports, []);
-  for (const relatedReports of ["report", [{ id: "../invalid" }], [{}]]) {
-    await assert.rejects(
-      loadCms(env, api({ gallery: [{ ...photo, relatedReports }] })),
-      /array|content ID|text/,
-    );
+  for (const reports of [[], [{ ...published, content: "" }]]) {
+    assert.deepEqual((await load(reports)).gallery[0].relatedReports, []);
   }
 });

@@ -33,13 +33,6 @@
       "name": "写真の代替テキスト",
       "kind": "text",
       "required": true
-    },
-    {
-      "fieldId": "relatedReports",
-      "name": "掲載レポート",
-      "kind": "relationList",
-      "required": false,
-      "referencedApiEndpoint": "reports"
     }
   ],
   "customFields": []

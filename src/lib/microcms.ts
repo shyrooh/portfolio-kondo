@@ -54,6 +54,16 @@ const references = (value: unknown) =>
     : array(value)
         .filter((v) => v != null)
         .map((v) => id(record(v).id));
+function imageAssetKey(value: string) {
+  if (!URL.canParse(value)) return "";
+  const url = new URL(value);
+  return url.protocol === "https:" &&
+    url.hostname === "images.microcms-assets.io" &&
+    !url.username &&
+    !url.password
+    ? url.origin + url.pathname
+    : "";
+}
 function imageUrl(value: string) {
   if (!URL.canParse(value)) return value;
   const url = new URL(value);
@@ -314,9 +324,25 @@ export async function loadCms(
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
     );
-  const reportLinks = new Map(
-    reports.map(({ id, title }) => [id, { id, title }]),
-  );
+  const reportImages = new Map<string, Pick<Report, "id" | "title">[]>();
+  for (const report of reports) {
+    const images = new Set<string>();
+    const addImage = (src: string) => {
+      const key = imageAssetKey(src);
+      if (key) images.add(key);
+    };
+    addImage(report.image);
+    sanitizeHtml(report.content, {
+      onOpenTag(tag, attributes) {
+        if (tag === "img") addImage(attributes.src ?? "");
+      },
+    });
+    for (const image of images) {
+      const links = reportImages.get(image) ?? [];
+      links.push({ id: report.id, title: report.title });
+      reportImages.set(image, links);
+    }
+  }
   const gallery: Photo[] = rawGallery
     .map((v) => {
       const image = media(v.photo);
@@ -330,12 +356,7 @@ export async function loadCms(
         height: image.height,
         takenDate: text(v.takenDate),
         locations: resolveLocations(v.location),
-        relatedReports: [...new Set(references(v.relatedReports))].flatMap(
-          (ref) => {
-            const report = reportLinks.get(ref);
-            return report ? [report] : [];
-          },
-        ),
+        relatedReports: reportImages.get(imageAssetKey(image.url)) ?? [],
       };
     })
     .sort((a, b) =>
