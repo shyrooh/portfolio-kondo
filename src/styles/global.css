@@ -78,6 +78,16 @@ img {
 .site-header {
   border-bottom: 1px solid var(--line);
 }
+.site-header.scroll-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: var(--bg);
+  transform: translateY(-100%);
+}
+.site-header.scroll-header:is(.is-visible, :focus-within) {
+  transform: none;
+}
 .header-inner {
   height: 88px;
   display: flex;
