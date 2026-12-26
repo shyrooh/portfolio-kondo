@@ -6,8 +6,8 @@ import NavigationLink from "../components/NavigationLink.astro";
 import { getCms } from "../lib/microcms";
 const { profile } = await getCms();
 const siteName = profile.name || "RYOSUKE KONDO";
-interface Props { title?: string; description?: string; }
-const { title, description = "RYOSUKE KONDO。ウクライナの戦争と戦時下の暮らしを伝える、取材の記録。" } = Astro.props;
+interface Props { title?: string; description?: string; revealHeader?: boolean; }
+const { title, revealHeader = false, description = "RYOSUKE KONDO。ウクライナの戦争と戦時下の暮らしを伝える、取材の記録。" } = Astro.props;
 const navigation = [["Vision", "/vision/"], ["Reports", "/reports/"], ["Gallery", "/gallery/"], ["About", "/about/"], ["Contact", "/contact/"]];
 const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === href.replace(/\/$/, "");
 ---
@@ -23,17 +23,25 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === hr
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
-<header class="site-header"><div class="wrap header-inner">
+<header class="site-header" data-reveal-on-scroll={revealHeader || undefined}><div class="wrap header-inner">
 <a class="identity" href="/">{siteName}</a>
-<nav class="desktop-nav" aria-label="メインナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav>
+<nav class="desktop-nav" aria-label="メインナビゲーション">{navigation.map(([label, href]) => <a href={href} class:list={[{ button: href === "/contact/" }]} aria-current={isCurrent(href!) ? "page" : undefined}>{label}{href === "/contact/" && <span aria-hidden="true">→</span>}</a>)}</nav>
 <button class="menu-toggle icon-button" type="button" aria-label="メニューを開く" aria-controls="mobile-menu" aria-expanded="false"><span aria-hidden="true">☰</span></button>
 </div></header>
 <dialog id="mobile-menu"><div class="wrap menu-header"><a class="identity" href="/">{siteName}</a><button class="icon-button menu-close" aria-label="メニューを閉じる" type="button">×</button></div><nav class="wrap" aria-label="モバイルナビゲーション">{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav></dialog>
 <main id="main"><slot />{navigation.some(([, href]) => isCurrent(href!)) && <nav class="wrap page-return" aria-label="ホームへ戻る"><NavigationLink href="/" label="Back to Home" back /></nav>}</main>
-<footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><nav aria-label="フッターナビゲーション">{navigation.map(([label, href]) => <a href={href}>{label}</a>)}</nav></footer>
+<footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><nav aria-label="フッターナビゲーション">{navigation.map(([label, href]) => <a href={href} class:list={[{ button: href === "/contact/" }]}>{label}{href === "/contact/" && <span aria-hidden="true">→</span>}</a>)}</nav><div class="mobile-footer-contact"><a class="button secondary" href="/contact/">Contact</a></div></footer>
 <PhotoLightbox />
 <script>
 document.addEventListener("astro:page-load", () => {
+const header = document.querySelector<HTMLElement>("[data-reveal-on-scroll]");
+if (header) {
+  const updateHeader = () => header.classList.toggle("is-visible", window.scrollY > 80);
+  header.classList.add("scroll-header");
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  document.addEventListener("astro:before-swap", () => window.removeEventListener("scroll", updateHeader), { once: true });
+}
 const menu = document.querySelector<HTMLDialogElement>("#mobile-menu");
 const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
 toggle?.addEventListener("click", () => { menu?.showModal(); toggle.setAttribute("aria-expanded", "true"); });
