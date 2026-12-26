@@ -35,12 +35,17 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       if (selectedCountry !== null && [...country.options].some(option => option.value === selectedCountry)) country.value = selectedCountry;
       const paginationMedia = window.matchMedia("(max-width: 700px)");
       let page = 1;
+      const matchingItems = () => items.filter(entry => (!country.value || entry.locations.some(location => location.country === country.value && (!region.value || location.name === region.value))));
       const render = (focusPage = false) => {
-        const matches = items.filter(entry => (!country.value || entry.locations.some(location => location.country === country.value && (!region.value || location.name === region.value))));
+        const matches = matchingItems();
         const pageCount = pageSize ? Math.ceil(matches.length / pageSize) : 1;
         page = Math.max(1, Math.min(page, pageCount));
         const visible = pageSize ? matches.slice((page - 1) * pageSize, page * pageSize) : matches;
-        for (const entry of items) entry.item.hidden = !visible.includes(entry);
+        for (const entry of items) {
+          entry.item.hidden = !visible.includes(entry);
+          entry.item.dataset.regionMatch = String(matches.includes(entry));
+        }
+        this.dispatchEvent(new Event("region-filter-change"));
         empty.hidden = matches.length !== 0;
         count.textContent = `${matches.length}件の${this.dataset.label ?? "記録"}`;
         url.searchParams.set("country", country.value);
@@ -76,6 +81,13 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         }
         if (focusPage) window.scrollTo({ top: 0, behavior: "instant" });
       };
+      this.addEventListener("region-filter-reveal", event => {
+        if (!(event instanceof CustomEvent) || !pageSize) return;
+        const index = matchingItems().findIndex(entry => entry.item === event.detail);
+        if (index < 0) return;
+        const targetPage = Math.floor(index / pageSize) + 1;
+        if (page !== targetPage) { page = targetPage; render(); }
+      });
       if (pagination) {
         const resizePagination = () => render();
         paginationMedia.addEventListener("change", resizePagination);
