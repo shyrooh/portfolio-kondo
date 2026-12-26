@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NavigationLink from "../../components/NavigationLink.astro";
+import GallerySlideshow from "../../components/GallerySlideshow.astro";
+import { getCms } from "../../lib/microcms";
+import { photoAlbums, type PhotoAlbum } from "../../lib/photoAlbums";
+export const getStaticPaths = (async () => {
+  const { gallery, locations } = await getCms();
+  return photoAlbums(gallery, locations).map(album => ({ params: { id: album.location.id }, props: { album } }));
+}) satisfies GetStaticPaths;
+interface Props { album: PhotoAlbum; }
+const { album } = Astro.props;
+---
+<BaseLayout title={`${album.location.name} | Gallery`}>
+  <article class="wrap">
+    <header class="book-heading">
+      <NavigationLink href="/gallery/" label="Galleryへ戻る" back compact />
+    </header>
+    <GallerySlideshow photos={album.photos} book><h1 slot="heading">{album.location.name}</h1></GallerySlideshow>
+  </article>
+</BaseLayout>
+<style>
+.book-heading { margin-block:32px 24px; }
+h1 { font-size:clamp(20px,6vw,40px); line-height:1.5; }
+@media(max-width:700px) { .book-heading { margin-block:24px; } }
+</style>

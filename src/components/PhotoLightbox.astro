@@ -69,6 +69,7 @@ document.addEventListener("astro:page-load", () => {
     if (active) {
       opener = active.closest<HTMLElement>("button, a") ?? undefined;
       filter?.dispatchEvent(new CustomEvent("region-filter-reveal", { detail: active.closest("figure") }));
+      if (!filter) active.closest("gallery-slideshow")?.dispatchEvent(new CustomEvent("gallery-slideshow-reveal", { detail: active.closest("figure") }));
     }
     render();
   };
