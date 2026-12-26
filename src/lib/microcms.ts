@@ -147,6 +147,36 @@ export function sanitizeContent(html: string) {
     },
   });
 }
+function normalizedTakenDate(value: string) {
+  const parts = value
+    .trim()
+    .match(/^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/);
+  if (!parts) return "";
+  const normalized = parts
+    .slice(1)
+    .map((part) => part.padStart(2, "0"))
+    .join("-");
+  const date = new Date(`${normalized}T00:00:00Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== normalized
+  )
+    return "";
+  return normalized.replaceAll("-", "/");
+}
+
+export const formatTakenDate = (value: string) =>
+  normalizedTakenDate(value) || value;
+
+function takenDateOrder(value: string) {
+  const date = normalizedTakenDate(value);
+  if (date) return date;
+  const month = value.trim().match(/^(\d{4})[年/.-](\d{1,2})月?$/);
+  if (!month || Number(month[2]) < 1 || Number(month[2]) > 12) return "";
+  // 日が不明な写真は、同じ月の日付付き写真の後に並べる。
+  return `${month[1]}/${month[2].padStart(2, "0")}/00`;
+}
+
 export const locationLabel = (locations: Location[]) =>
   [...new Set(locations.map((v) => v.country))]
     .map(
@@ -248,20 +278,24 @@ export async function loadCms(
   );
   const resolveLocations = (value: unknown) =>
     references(value).flatMap((ref) => locations.filter((v) => v.id === ref));
-  const gallery: Photo[] = rawGallery.map((v) => {
-    const image = media(v.photo);
-    if (!image.url) throw new Error("CMS gallery: missing photo");
-    return {
-      id: id(v.id),
-      title: text(v.title),
-      photo: image.url,
-      photoAlt: text(v.photoAlt, true),
-      width: image.width,
-      height: image.height,
-      takenDate: text(v.takenDate),
-      locations: resolveLocations(v.location),
-    };
-  });
+  const gallery: Photo[] = rawGallery
+    .map((v) => {
+      const image = media(v.photo);
+      if (!image.url) throw new Error("CMS gallery: missing photo");
+      return {
+        id: id(v.id),
+        title: text(v.title),
+        photo: image.url,
+        photoAlt: text(v.photoAlt, true),
+        width: image.width,
+        height: image.height,
+        takenDate: text(v.takenDate),
+        locations: resolveLocations(v.location),
+      };
+    })
+    .sort((a, b) =>
+      takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
+    );
   const reports: Report[] = rawReports
     .map((v) => {
       const publishedAt = text(v.publishedAt, true);

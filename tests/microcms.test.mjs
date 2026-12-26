@@ -5,6 +5,7 @@ import {
   sanitizeContent,
   contactLinks,
   locationLabel,
+  formatTakenDate,
 } from "../src/lib/microcms.ts";
 const env = { SERVICE_ID: "test", CONTENTS_API_KEY: "test-secret" };
 const location = { id: "kyiv", name: "キーウ", country: "ウクライナ" };
@@ -212,5 +213,65 @@ test("連絡先のURLを検証し、複数国の地名をまとめる", () => {
       { id: "other", name: "ワルシャワ", country: "ポーランド" },
     ]),
     "ウクライナ / キーウ / ポーランド / ワルシャワ",
+  );
+});
+
+test("撮影日は年月日をスラッシュ形式へそろえ、年月・季節・不正な日付は補完しない", () => {
+  for (const value of ["2026年5月1日", "2026-5-1", "2026/05/01", "2026.5.1"]) {
+    assert.equal(formatTakenDate(value), "2026/05/01");
+  }
+  assert.equal(formatTakenDate("2024年2月29日"), "2024/02/29");
+  for (const value of [
+    "",
+    "2026年4月",
+    "2026年春",
+    "2026年2月29日",
+    "2026/04/31",
+    "2026/13/01",
+  ]) {
+    assert.equal(formatTakenDate(value), value);
+  }
+});
+
+test("Galleryは撮影時期の新しい順、同じ月の年月のみは日付付きの後、未確定は末尾に並べる", async () => {
+  const dates = [
+    ["unknown", ""],
+    ["old", "2025年11月11日"],
+    ["month", "2026年4月"],
+    ["new", "2026年5月1日"],
+    ["same-a", "2026年4月20日"],
+    ["same-b", "2026/04/20"],
+    ["invalid", "2026/04/31"],
+    ["season", "2026年春"],
+    ["bad-month", "2026年13月"],
+  ];
+  const data = await loadCms(
+    env,
+    api({
+      gallery: dates.map(([id, takenDate]) => ({ ...photo, id, takenDate })),
+      profile: { featuredPhotos: [{ id: "old" }, { id: "new" }] },
+    }),
+  );
+  assert.deepEqual(
+    data.gallery.map((v) => v.id),
+    [
+      "new",
+      "same-a",
+      "same-b",
+      "month",
+      "old",
+      "unknown",
+      "invalid",
+      "season",
+      "bad-month",
+    ],
+  );
+  assert.deepEqual(
+    data.featuredPhotos.map((v) => v.id),
+    ["old", "new"],
+  );
+  assert.equal(
+    data.gallery.find((v) => v.id === "month").takenDate,
+    "2026年4月",
   );
 });
