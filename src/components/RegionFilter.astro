@@ -35,12 +35,17 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       if (selectedCountry !== null && [...country.options].some(option => option.value === selectedCountry)) country.value = selectedCountry;
       const paginationMedia = window.matchMedia("(max-width: 700px)");
       let page = 1;
+      const matchingItems = () => items.filter(entry => (!country.value || entry.locations.some(location => location.country === country.value && (!region.value || location.name === region.value))));
       const render = (focusPage = false) => {
-        const matches = items.filter(entry => (!country.value || entry.locations.some(location => location.country === country.value && (!region.value || location.name === region.value))));
+        const matches = matchingItems();
         const pageCount = pageSize ? Math.ceil(matches.length / pageSize) : 1;
         page = Math.max(1, Math.min(page, pageCount));
         const visible = pageSize ? matches.slice((page - 1) * pageSize, page * pageSize) : matches;
-        for (const entry of items) entry.item.hidden = !visible.includes(entry);
+        for (const entry of items) {
+          entry.item.hidden = !visible.includes(entry);
+          entry.item.dataset.regionMatch = String(matches.includes(entry));
+        }
+        this.dispatchEvent(new Event("region-filter-change"));
         empty.hidden = matches.length !== 0;
         count.textContent = `${matches.length}件の${this.dataset.label ?? "記録"}`;
         url.searchParams.set("country", country.value);
@@ -76,6 +81,13 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         }
         if (focusPage) window.scrollTo({ top: 0, behavior: "instant" });
       };
+      this.addEventListener("region-filter-reveal", event => {
+        if (!(event instanceof CustomEvent) || !pageSize) return;
+        const index = matchingItems().findIndex(entry => entry.item === event.detail);
+        if (index < 0) return;
+        const targetPage = Math.floor(index / pageSize) + 1;
+        if (page !== targetPage) { page = targetPage; render(); }
+      });
       if (pagination) {
         const resizePagination = () => render();
         paginationMedia.addEventListener("change", resizePagination);
@@ -110,7 +122,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
 </script>
 <style>
   region-filter { display: block; }
-  .region-controls { display: flex; gap: 32px; margin-bottom: 32px; }
+  .region-controls { position: sticky; top: 0; z-index: 1; display: flex; gap: 32px; margin-bottom: 32px; padding-block: 12px; background: var(--bg); }
   label { display: grid; gap: 12px; width: 280px; max-width: 100%; font-size: 14px; }
   select { width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   select:hover { border-color: var(--accent); }
@@ -127,5 +139,11 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   .pagination :global(button[aria-current="page"]) { background: var(--ink); color: var(--bg); }
   .pagination :global(button) { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   .pagination :global(button:hover:not(:disabled)) { background: var(--accent); color: var(--bg); }
-  @media (max-width: 700px) { .region-controls { flex-direction: column; gap: 24px; } label { width: 100%; } .pagination { margin-top: 32px; } .pagination, .pagination [data-pages] { gap:4px; } }
+  @media (max-width: 700px) {
+    .region-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    label { width: 100%; min-width: 0; gap: 8px; }
+    select { min-width: 0; font-size: 16px; }
+    .pagination { margin-top: 32px; }
+    .pagination, .pagination [data-pages] { gap:4px; }
+  }
 </style>

@@ -11,6 +11,7 @@ export type Photo = {
   height: number;
   takenDate: string;
   locations: Location[];
+  relatedReports: Pick<Report, "id" | "title">[];
 };
 export type Report = {
   id: string;
@@ -53,6 +54,16 @@ const references = (value: unknown) =>
     : array(value)
         .filter((v) => v != null)
         .map((v) => id(record(v).id));
+function imageAssetKey(value: string) {
+  if (!URL.canParse(value)) return "";
+  const url = new URL(value);
+  return url.protocol === "https:" &&
+    url.hostname === "images.microcms-assets.io" &&
+    !url.username &&
+    !url.password
+    ? url.origin + url.pathname
+    : "";
+}
 function imageUrl(value: string) {
   if (!URL.canParse(value)) return value;
   const url = new URL(value);
@@ -147,6 +158,36 @@ export function sanitizeContent(html: string) {
     },
   });
 }
+function normalizedTakenDate(value: string) {
+  const parts = value
+    .trim()
+    .match(/^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/);
+  if (!parts) return "";
+  const normalized = parts
+    .slice(1)
+    .map((part) => part.padStart(2, "0"))
+    .join("-");
+  const date = new Date(`${normalized}T00:00:00Z`);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== normalized
+  )
+    return "";
+  return normalized.replaceAll("-", "/");
+}
+
+export const formatTakenDate = (value: string) =>
+  normalizedTakenDate(value) || value;
+
+function takenDateOrder(value: string) {
+  const date = normalizedTakenDate(value);
+  if (date) return date;
+  const month = value.trim().match(/^(\d{4})[年/.-](\d{1,2})月?$/);
+  if (!month || Number(month[2]) < 1 || Number(month[2]) > 12) return "";
+  // 日が不明な写真は、同じ月の日付付き写真の後に並べる。
+  return `${month[1]}/${month[2].padStart(2, "0")}/00`;
+}
+
 export const locationLabel = (locations: Location[]) =>
   [...new Set(locations.map((v) => v.country))]
     .map(
@@ -248,20 +289,6 @@ export async function loadCms(
   );
   const resolveLocations = (value: unknown) =>
     references(value).flatMap((ref) => locations.filter((v) => v.id === ref));
-  const gallery: Photo[] = rawGallery.map((v) => {
-    const image = media(v.photo);
-    if (!image.url) throw new Error("CMS gallery: missing photo");
-    return {
-      id: id(v.id),
-      title: text(v.title),
-      photo: image.url,
-      photoAlt: text(v.photoAlt, true),
-      width: image.width,
-      height: image.height,
-      takenDate: text(v.takenDate),
-      locations: resolveLocations(v.location),
-    };
-  });
   const reports: Report[] = rawReports
     .map((v) => {
       const publishedAt = text(v.publishedAt, true);
@@ -296,6 +323,44 @@ export async function loadCms(
       (a, b) =>
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
+    );
+  const reportImages = new Map<string, Pick<Report, "id" | "title">[]>();
+  for (const report of reports) {
+    const images = new Set<string>();
+    const addImage = (src: string) => {
+      const key = imageAssetKey(src);
+      if (key) images.add(key);
+    };
+    addImage(report.image);
+    sanitizeHtml(report.content, {
+      onOpenTag(tag, attributes) {
+        if (tag === "img") addImage(attributes.src ?? "");
+      },
+    });
+    for (const image of images) {
+      const links = reportImages.get(image) ?? [];
+      links.push({ id: report.id, title: report.title });
+      reportImages.set(image, links);
+    }
+  }
+  const gallery: Photo[] = rawGallery
+    .map((v) => {
+      const image = media(v.photo);
+      if (!image.url) throw new Error("CMS gallery: missing photo");
+      return {
+        id: id(v.id),
+        title: text(v.title),
+        photo: image.url,
+        photoAlt: text(v.photoAlt, true),
+        width: image.width,
+        height: image.height,
+        takenDate: text(v.takenDate),
+        locations: resolveLocations(v.location),
+        relatedReports: reportImages.get(imageAssetKey(image.url)) ?? [],
+      };
+    })
+    .sort((a, b) =>
+      takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
     );
   const portrait = media(rawProfile.portrait);
   const portraitAlt = text(rawProfile.portraitAlt, Boolean(portrait.url));
