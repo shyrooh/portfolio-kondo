@@ -362,6 +362,8 @@ export async function loadCms(
     .sort((a, b) =>
       takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
     );
+  const portrait = media(rawProfile.portrait);
+  const portraitAlt = text(rawProfile.portraitAlt, Boolean(portrait.url));
   const profile = Object.fromEntries(
     [
       "name",
@@ -395,6 +397,7 @@ export async function loadCms(
     locations,
     categories,
     profile,
+    portrait: { ...portrait, alt: portraitAlt },
     featuredPhotos,
     regionGroups,
     contacts: contactLinks(profile),

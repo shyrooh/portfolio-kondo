@@ -343,3 +343,30 @@ test("記事での画像追加・削除に応じて変わり、記事0件・本�
     assert.deepEqual((await load(reports)).gallery[0].relatedReports, []);
   }
 });
+
+test("人物写真は任意で、登録時は画像と代替テキストを検証する", async () => {
+  const absent = await loadCms(env, api());
+  assert.equal(absent.portrait.url, "");
+  const data = await loadCms(
+    env,
+    api({ profile: { portrait: image, portraitAlt: "本人の肖像" } }),
+  );
+  assert.equal(data.portrait.url, `${image.url}?w=1600&fit=max`);
+  assert.equal(data.portrait.width, image.width);
+  assert.equal(data.portrait.height, image.height);
+  assert.equal(data.portrait.alt, "本人の肖像");
+  for (const profile of [
+    { portrait: image },
+    { portrait: image, portraitAlt: " " },
+    {
+      portrait: { ...image, url: "http://example.com/photo.jpg" },
+      portraitAlt: "肖像",
+    },
+    { portrait: { ...image, width: 0 }, portraitAlt: "肖像" },
+  ]) {
+    await assert.rejects(
+      loadCms(env, api({ profile })),
+      /text|HTTPS|dimensions/,
+    );
+  }
+});
