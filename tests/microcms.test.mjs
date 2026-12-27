@@ -5,6 +5,7 @@ import {
   sanitizeContent,
   contactLinks,
   locationLabel,
+  formatTakenDate,
 } from "../src/lib/microcms.ts";
 const env = { SERVICE_ID: "test", CONTENTS_API_KEY: "test-secret" };
 const location = { id: "kyiv", name: "キーウ", country: "ウクライナ" };
@@ -213,4 +214,159 @@ test("連絡先のURLを検証し、複数国の地名をまとめる", () => {
     ]),
     "ウクライナ / キーウ / ポーランド / ワルシャワ",
   );
+});
+
+test("撮影日は年月日をスラッシュ形式へそろえ、年月・季節・不正な日付は補完しない", () => {
+  for (const value of ["2026年5月1日", "2026-5-1", "2026/05/01", "2026.5.1"]) {
+    assert.equal(formatTakenDate(value), "2026/05/01");
+  }
+  assert.equal(formatTakenDate("2024年2月29日"), "2024/02/29");
+  for (const value of [
+    "",
+    "2026年4月",
+    "2026年春",
+    "2026年2月29日",
+    "2026/04/31",
+    "2026/13/01",
+  ]) {
+    assert.equal(formatTakenDate(value), value);
+  }
+});
+
+test("Galleryは撮影時期の新しい順、同じ月の年月のみは日付付きの後、未確定は末尾に並べる", async () => {
+  const dates = [
+    ["unknown", ""],
+    ["old", "2025年11月11日"],
+    ["month", "2026年4月"],
+    ["new", "2026年5月1日"],
+    ["same-a", "2026年4月20日"],
+    ["same-b", "2026/04/20"],
+    ["invalid", "2026/04/31"],
+    ["season", "2026年春"],
+    ["bad-month", "2026年13月"],
+  ];
+  const data = await loadCms(
+    env,
+    api({
+      gallery: dates.map(([id, takenDate]) => ({ ...photo, id, takenDate })),
+      profile: { featuredPhotos: [{ id: "old" }, { id: "new" }] },
+    }),
+  );
+  assert.deepEqual(
+    data.gallery.map((v) => v.id),
+    [
+      "new",
+      "same-a",
+      "same-b",
+      "month",
+      "old",
+      "unknown",
+      "invalid",
+      "season",
+      "bad-month",
+    ],
+  );
+  assert.deepEqual(
+    data.featuredPhotos.map((v) => v.id),
+    ["old", "new"],
+  );
+  assert.equal(
+    data.gallery.find((v) => v.id === "month").takenDate,
+    "2026年4月",
+  );
+});
+
+test("本文・アイキャッチの同一CMS画像から掲載記事を重複なく公開順で求める", async () => {
+  const source =
+    "https://images.microcms-assets.io/assets/service/asset/photo.jpg";
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          id: "body",
+          title: "本文に掲載",
+          content: `<figure><IMG ALT="写真" SRC='${source}?w=800&amp;fit=crop'></figure><p><img src="${source}?h=400" /></p>`,
+        },
+        {
+          ...report,
+          id: "cover",
+          title: "表紙と本文に掲載",
+          publishedAt: "2026-06-12T16:00:00Z",
+          eyecatch: { ...image, url: `${source}?w=1200#cover` },
+          content: `<img src="${source}">`,
+        },
+      ],
+      gallery: [
+        { ...photo, photo: { ...image, url: `${source}?w=1600&fit=max` } },
+      ],
+    }),
+  );
+  assert.deepEqual(data.gallery[0].relatedReports, [
+    { id: "cover", title: "表紙と本文に掲載" },
+    { id: "body", title: "本文に掲載" },
+  ]);
+});
+
+test("同名ファイル・同じ地域・別アセット・本文中のURL文字列では掲載先を作らない", async () => {
+  const source =
+    "https://images.microcms-assets.io/assets/service/asset/photo.jpg";
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          content: `<p>${source}</p><a href="${source}">画像へのリンク</a><img src="https://images.microcms-assets.io/assets/service/other/photo.jpg"><img src="https://images.microcms-assets.io.evil.test/assets/service/asset/photo.jpg"><img src="http://images.microcms-assets.io/assets/service/asset/photo.jpg"><script><img src="${source}"></script><p>&lt;img src="${source}"&gt;</p>`,
+        },
+      ],
+      gallery: [
+        {
+          ...photo,
+          photo: { ...image, url: source },
+          relatedReports: [{ id: "report" }],
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(data.gallery[0].relatedReports, []);
+});
+
+test("記事での画像追加・削除に応じて変わり、記事0件・本文空欄でも扱える", async () => {
+  const published = { ...report, content: `<img src="${image.url}">` };
+  const load = (reports) => loadCms(env, api({ reports, gallery: [photo] }));
+  assert.deepEqual((await load([published])).gallery[0].relatedReports, [
+    { id: "report", title: "記事" },
+  ]);
+  for (const reports of [[], [{ ...published, content: "" }]]) {
+    assert.deepEqual((await load(reports)).gallery[0].relatedReports, []);
+  }
+});
+
+test("人物写真は任意で、登録時は画像と代替テキストを検証する", async () => {
+  const absent = await loadCms(env, api());
+  assert.equal(absent.portrait.url, "");
+  const data = await loadCms(
+    env,
+    api({ profile: { portrait: image, portraitAlt: "本人の肖像" } }),
+  );
+  assert.equal(data.portrait.url, `${image.url}?w=1600&fit=max`);
+  assert.equal(data.portrait.width, image.width);
+  assert.equal(data.portrait.height, image.height);
+  assert.equal(data.portrait.alt, "本人の肖像");
+  for (const profile of [
+    { portrait: image },
+    { portrait: image, portraitAlt: " " },
+    {
+      portrait: { ...image, url: "http://example.com/photo.jpg" },
+      portraitAlt: "肖像",
+    },
+    { portrait: { ...image, width: 0 }, portraitAlt: "肖像" },
+  ]) {
+    await assert.rejects(
+      loadCms(env, api({ profile })),
+      /text|HTTPS|dimensions/,
+    );
+  }
 });

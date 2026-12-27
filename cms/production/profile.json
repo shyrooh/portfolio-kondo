@@ -114,6 +114,26 @@
       "patternMatchValidation": null,
       "isUnique": false,
       "initialValue": null
+    },
+    {
+      "fieldId": "portrait",
+      "name": "人物写真",
+      "kind": "media",
+      "description": null,
+      "required": false,
+      "imageSizeValidation": null,
+      "initialValue": null
+    },
+    {
+      "fieldId": "portraitAlt",
+      "name": "人物写真の代替テキスト",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
     }
   ],
   "customFields": []
