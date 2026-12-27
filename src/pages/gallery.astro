@@ -1,12 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
-import RegionFilter from "../components/RegionFilter.astro";
-import PhotoArchive from "../components/PhotoArchive.astro";
+import PhotoBooks from "../components/PhotoBooks.astro";
 import { getCms } from "../lib/microcms";
+import { photoAlbums } from "../lib/photoAlbums";
 import { localeFromPath } from "../lib/i18n";
 import TranslationNotice from "../components/TranslationNotice.astro";
 const locale = localeFromPath(Astro.url.pathname);
-const { regionGroups, gallery } = await getCms(locale);
+const { locations, gallery } = await getCms(locale);
+const albums = photoAlbums(gallery, locations);
 ---
-<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" />{locale === "en" && !gallery.length && <TranslationNotice />}<RegionFilter groups={regionGroups} label={locale === "en" ? "photos" : "写真"} count={gallery.length} pageSize={6}><PhotoArchive photos={gallery} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" />{locale === "en" && !albums.length && <TranslationNotice />}<PhotoBooks albums={albums} /></div></BaseLayout>

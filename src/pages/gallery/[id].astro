@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NavigationLink from "../../components/NavigationLink.astro";
+import PhotoArchive from "../../components/PhotoArchive.astro";
+import RegionFilter from "../../components/RegionFilter.astro";
+import { getCms } from "../../lib/microcms";
+import { photoAlbums, type PhotoAlbum } from "../../lib/photoAlbums";
+export const getStaticPaths = (async () => {
+  const { gallery, locations } = await getCms();
+  return photoAlbums(gallery, locations).map(album => ({ params: { id: album.location.id }, props: { album } }));
+}) satisfies GetStaticPaths;
+import { localeFromPath, localizedPath } from "../../lib/i18n";
+import TranslationNotice from "../../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+interface Props { album?: PhotoAlbum; }
+const { album } = Astro.props;
+---
+<BaseLayout title={album ? `${album.location.name} | Gallery` : "Translation unavailable"}>
+  <article class="wrap">
+    <header class="book-heading">
+      <NavigationLink href={localizedPath("/gallery/", locale)} label={locale === "en" ? "Back to Gallery" : "Galleryへ戻る"} back compact />
+    </header>
+    <h1>{album?.location.name || "Translation unavailable"}</h1>
+    {album ? <RegionFilter groups={[]} label={locale === "en" ? "photos" : "写真"} count={album.photos.length} pageSize={6}><PhotoArchive photos={album.photos} /></RegionFilter> : <TranslationNotice />}
+  </article>
+</BaseLayout>
+<style>
+.book-heading { margin-block:32px 24px; }
+:global(.wrap region-filter .region-controls), :global(.wrap region-filter .region-heading) { display:none; }
+h1 { margin-bottom:24px; font-size:clamp(20px,6vw,40px); line-height:1.5; }
+@media(max-width:700px) { .book-heading { margin-block:24px; } }
+</style>

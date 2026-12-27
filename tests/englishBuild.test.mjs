@@ -9,7 +9,7 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
   const temporary = mkdtempSync(join(tmpdir(), "portfolio-en-"));
   try {
     const image = {
-      url: "https://example.test/photo.jpg",
+      url: "https://images.microcms-assets.io/fixture/photo.jpg",
       width: 800,
       height: 600,
     };
@@ -58,6 +58,9 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
         visionTitleEn: "English vision",
         visionBodyEn: "English vision body",
         careerEn: "English career",
+        portrait: image,
+        portraitAlt: "日本語肖像",
+        portraitAltEn: "Confirmed English portrait",
         contactEmail: "test@example.test",
         featuredPhotos: [{ id: "photo" }],
       },
@@ -115,6 +118,16 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
     ]) {
       assert.match(html(`en/${path}.html`), new RegExp(text));
     }
+    const album = html("en/gallery/place/index.html");
+    assert.match(album, /Test city/);
+    assert.match(album, /href="\/en\/reports\/ready\/"/);
+    assert.doesNotMatch(album, /href="\/en\/reports\/missing\/"/);
+    assert.match(album, /Read related report/);
+    assert.match(
+      html("en/about/index.html"),
+      /alt="Confirmed English portrait"/,
+    );
+    assert.match(html("about/index.html"), /alt="日本語肖像"/);
     assert.match(html("en/404.html"), /<html lang="en">/);
     assert.match(html("en/404.html"), /could not be found/);
     assert.match(html("reports/ready/index.html"), /日本語本文/);

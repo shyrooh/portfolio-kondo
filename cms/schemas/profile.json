@@ -71,6 +71,18 @@
       "required": false
     },
     {
+      "fieldId": "portrait",
+      "name": "人物写真",
+      "kind": "media",
+      "required": false
+    },
+    {
+      "fieldId": "portraitAlt",
+      "name": "人物写真の代替テキスト",
+      "kind": "text",
+      "required": false
+    },
+    {
       "fieldId": "nameEn",
       "name": "氏名・英語表記（英語）",
       "kind": "text",
@@ -110,6 +122,12 @@
       "fieldId": "careerEn",
       "name": "略歴（英語）",
       "kind": "textArea",
+      "required": false
+    },
+    {
+      "fieldId": "portraitAltEn",
+      "name": "人物写真の代替テキスト（英語）",
+      "kind": "text",
       "required": false
     }
   ],

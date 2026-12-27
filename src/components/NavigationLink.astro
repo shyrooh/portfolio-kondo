@@ -1,5 +1,5 @@
 ---
-interface Props { href: string; label: string; back?: boolean; filled?: boolean; compact?: boolean; }
-const { href, label, back = false, filled = false, compact = false } = Astro.props;
+interface Props { href: string; label: string; ariaLabel?: string; back?: boolean; filled?: boolean; compact?: boolean; }
+const { href, label, ariaLabel, back = false, filled = false, compact = false } = Astro.props;
 ---
-<a href={href} class:list={[filled ? "button" : "text-link", { compact }]}>{back && <span aria-hidden="true">←</span>}{label}{!back && <span aria-hidden="true">→</span>}</a>
+<a href={href} aria-label={ariaLabel} class:list={[filled ? "button" : "text-link", { compact }]}>{back && <span aria-hidden="true">←</span>}{label}{!back && <span aria-hidden="true">→</span>}</a>

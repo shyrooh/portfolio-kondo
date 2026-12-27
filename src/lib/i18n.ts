@@ -11,7 +11,7 @@ export function translationAvailable(
   data: {
     profile: Record<string, string>;
     reports: { id: string; translated?: boolean }[];
-    gallery: unknown[];
+    gallery: { locations?: { id: string }[] }[];
     contacts: unknown[];
   },
 ) {
@@ -24,7 +24,14 @@ export function translationAvailable(
   if (original === "/about")
     return !!(profile.name && profile.role && profile.career);
   if (original === "/contact") return data.contacts.length > 0;
-  if (original === "/gallery") return data.gallery.length > 0;
+  if (original === "/gallery")
+    return data.gallery.some((photo) => photo.locations?.length);
+  if (original.startsWith("/gallery/"))
+    return data.gallery.some((photo) =>
+      photo.locations?.some(
+        (location) => original === `/gallery/${location.id}`,
+      ),
+    );
   if (original === "/reports")
     return data.reports.some((report) => report.translated);
   return data.reports.some(

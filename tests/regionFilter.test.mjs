@@ -117,7 +117,7 @@ function setup(
     "[data-reset]": reset,
   };
   let Component;
-  class Element {
+  class Element extends EventTarget {
     dataset = {
       pageSize: String(pageSize),
       label: english ? "photos" : "写真",
@@ -136,6 +136,8 @@ function setup(
     }).outputText,
     {
       HTMLElement: Element,
+      Event,
+      CustomEvent,
       URL,
       window: browser,
       document: { createElement: () => element() },
@@ -147,8 +149,10 @@ function setup(
       },
     },
   );
-  new Component().connectedCallback();
+  const filter = new Component();
+  filter.connectedCallback();
   return {
+    filter,
     browser,
     media,
     country,
@@ -286,6 +290,49 @@ test("30ページでも先頭・末尾・現在前後を残して省略し、SP�
   assert.deepEqual(labels(mobile), ["1", "…", "15", "…", "30"]);
   mobile.next.click();
   assert.deepEqual(labels(mobile), ["1", "…", "16", "…", "30"]);
+});
+
+test("アルバム対象はページ内の6枚に限定せず地域の全写真を保持する", () => {
+  const ui = setup(6);
+  assert.equal(
+    ui.items.filter((item) => item.dataset.regionMatch === "true").length,
+    8,
+  );
+  assert.equal(ui.items[6].hidden, true);
+  assert.equal(ui.items[6].dataset.regionMatch, "true");
+  ui.region.value = "キーウ";
+  ui.region.change();
+  assert.equal(ui.items[6].dataset.regionMatch, "false");
+  assert.equal(ui.items[7].dataset.regionMatch, "true");
+});
+
+test("拡大写真に合わせて一覧ページとURLを前後に同期し、地域とスクロール位置を保つ", () => {
+  const ui = setup(6, "?country=ウクライナ&region=ハルキウ");
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[6] }),
+  );
+  assert.equal(ui.items[6].hidden, false);
+  assert.equal(ui.items[0].hidden, true);
+  assert.equal(new URL(ui.browser.location.href).searchParams.get("page"), "2");
+  assert.equal(ui.pages.children[1].attributes["aria-current"], "page");
+  assert.equal(ui.region.value, "ハルキウ");
+  assert.equal(ui.browser.scrollTop, 500);
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[5] }),
+  );
+  assert.equal(ui.items[5].hidden, false);
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
+  ui.filter.dispatchEvent(
+    new CustomEvent("region-filter-reveal", { detail: ui.items[7] }),
+  );
+  assert.equal(ui.items[7].hidden, true);
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
 });
 
 test("English filters retain URL state and use English count and page labels", () => {

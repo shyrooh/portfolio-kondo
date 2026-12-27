@@ -73,6 +73,24 @@ test("diff reports destructive changes, required changes and ordering; ignores e
   assert.deepEqual(diffSchema(reordered, current), ["reorder apiFields"]);
 });
 
+test("Galleryは英語欄の追加だけで、掲載記事用の手動参照を追加しない", async () => {
+  const before = JSON.parse(
+    await readFile(
+      new URL("../cms/production/gallery.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const desired = schemas.find((schema) => schema.endpoint === "gallery");
+  assert.deepEqual(
+    diffSchema(desired, {
+      ...before,
+      name: desired.name,
+      type: desired.type,
+    }).filter((change) => !/^add apiFields\.\w+En$/.test(change)),
+    [],
+  );
+});
+
 test("every translatable input has an optional English field of the same kind", () => {
   const shared = new Set(["contactEmail", "linkedinUrl", "xUrl"]);
   let added = 0;
@@ -93,5 +111,5 @@ test("every translatable input has an optional English field of the same kind", 
       added++;
     }
   }
-  assert.equal(added, 17);
+  assert.equal(added, 18);
 });

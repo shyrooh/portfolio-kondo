@@ -10,4 +10,4 @@ const locale = localeFromPath(Astro.url.pathname);
 const { regionGroups, reports: allReports } = await getCms(locale);
 const reports = allReports.filter(report => locale === "ja" || report.translated);
 ---
-<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" />{locale === "en" && !reports.length && <TranslationNotice />}<RegionFilter groups={regionGroups} label={locale === "en" ? "reports" : "レポート"} count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>
+<BaseLayout title="Reports"><div class="wrap"><PageHeading title="Reports" /><p class="meta">{locale === "en" ? "Read reports" : "記事を読む"}</p>{locale === "en" && !reports.length && <TranslationNotice />}<RegionFilter groups={regionGroups} label={locale === "en" ? "reports" : "レポート"} count={reports.length} ><ReportList reports={reports} /></RegionFilter></div></BaseLayout>
