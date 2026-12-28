@@ -3,13 +3,13 @@
 記事、現地写真、取材姿勢、プロフィールを公開するWebサイト。
 Astroの静的生成、microCMS、Cloudflare Pagesを採用する想定です。
 
-トップ・Vision・Reports・Gallery・About・Contactと記事詳細を実装し、全5 APIへ接続しています。公開データをビルド時に取得し、未入力のプロフィール・連絡先・選択写真は省略または空状態にします。クライアント向け本番環境の設定は未実施です。
+トップ・Vision・Reports・Gallery・Aboutと記事詳細を実装し、全5 APIへ接続しています。公開データをビルド時に取得し、未入力のプロフィール・連絡先・選択写真は省略または空状態にします。クライアント向け本番環境の設定は未実施です。
 
 ## 確定したページ構成
 
-トップ `/`、Vision `/vision/`、Reports `/reports/`、Gallery `/gallery/`、About `/about/`、Contact `/contact/` の主要6ページと、記事詳細 `/reports/[id]/`、404で構成します。
-Contactは登録済みのEmail・SNSリンクを掲載し、フォームは設けません。共通ナビは Vision / Reports / Gallery / About / Contact とし、PCフッターにもContactへのリンクを置きます。SPフッターはコピーライトのみとし、メニューはヘッダー内にまとめます。
-GalleryとContactは `design.pen` とAstroに反映済みです。詳細は[ページ構成](docs/architecture.md#ページ構成)を参照してください。
+トップ `/`、Vision `/vision/`、Reports `/reports/`、Gallery `/gallery/`、About `/about/`の主要5ページと、記事詳細 `/reports/[id]/`、404で構成します。
+Contactはトップページ最下部の `/#contact` に登録済みのEmail・SNSリンクを掲載し、フォームは設けません。共通ナビは Vision / Reports / Gallery / About / Contact とし、PCフッターにもContactへのリンクを置きます。SPフッターにもContactのテキストリンクを置きます。
+Contactのトップページへの移設はAstroに反映済みで、`design.pen` への反映は未実施です。詳細は[ページ構成](docs/architecture.md#ページ構成)を参照してください。
 
 ## 設計と実装のデータ対応
 

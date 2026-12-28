@@ -198,24 +198,27 @@ export const locationLabel = (locations: Location[]) =>
           .join(" / ")}`,
     )
     .join(" / ");
-export function contactLinks(profile: Record<string, string>) {
-  const links: { label: string; href: string }[] = [];
-  if (profile.contactEmail) {
-    if (!/^[^\s<>@?&#]+@[^\s<>@?&#]+\.[^\s<>@?&#]+$/.test(profile.contactEmail))
-      throw new Error("CMS: invalid contact email");
-    links.push({ label: "Email", href: `mailto:${profile.contactEmail}` });
-  }
-  for (const [field, label] of [
-    ["linkedinUrl", "LinkedIn"],
-    ["xUrl", "X"],
-  ]) {
-    if (!profile[field]) continue;
-    const url = new URL(profile[field]);
+export function contactLinks(profile: RecordValue) {
+  const contacts = array(profile.contacts ?? []);
+  return contacts.map((value) => {
+    const item = record(value);
+    if (item.fieldId !== "contactLink")
+      throw new Error("CMS: invalid contact type");
+    const label = text(item.label, true).trim();
+    const destination = text(item.value, true).trim();
+    if (
+      /^[^\s<>@?&#:%/\\]+@[^\s<>@?&#:%/\\]+\.[^\s<>@?&#:%/\\]+$/.test(
+        destination,
+      )
+    )
+      return { label, href: `mailto:${destination}` };
+    if (/[\s<>]/.test(destination) || !URL.canParse(destination))
+      throw new Error("CMS: invalid contact destination");
+    const url = new URL(destination);
     if (url.protocol !== "https:" || url.username || url.password)
-      throw new Error(`CMS: invalid ${field}`);
-    links.push({ label, href: url.href });
-  }
-  return links;
+      throw new Error("CMS: invalid contact destination");
+    return { label, href: url.href };
+  });
 }
 export async function loadCms(
   env: Record<string, string | undefined> = process.env,
@@ -367,14 +370,10 @@ export async function loadCms(
     name: "RYOSUKE KONDO",
     role: "Journalist",
     ...Object.fromEntries(
-      [
-        "visionTitle",
-        "visionBody",
-        "career",
-        "contactEmail",
-        "linkedinUrl",
-        "xUrl",
-      ].map((field) => [field, text(rawProfile[field])]),
+      ["visionTitle", "visionBody", "career"].map((field) => [
+        field,
+        text(rawProfile[field]),
+      ]),
     ),
   };
   const featuredPhotos = references(rawProfile.featuredPhotos).flatMap((ref) =>
@@ -400,7 +399,7 @@ export async function loadCms(
     heroImage: media(rawProfile.heroImage),
     featuredPhotos,
     regionGroups,
-    contacts: contactLinks(profile),
+    contacts: contactLinks(rawProfile),
   };
 }
 let cms: ReturnType<typeof loadCms> | undefined;

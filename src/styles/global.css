@@ -119,9 +119,6 @@ img {
 .menu-toggle {
   display: none !important;
 }
-.mobile-footer-contact {
-  display: none;
-}
 .skip-link {
   position: absolute;
   top: -100px;
@@ -323,10 +320,6 @@ body:has(dialog[open]) {
   .site-footer > span {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .mobile-footer-contact {
-    display: block;
-    flex-shrink: 0;
   }
   .site-footer nav {
     display: none;
