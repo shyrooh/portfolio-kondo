@@ -1,6 +1,6 @@
 ---
-interface Props { groups: { country: string; regions: string[] }[]; label: string; count: number; pageSize?: number; }
-const { groups, label, count, pageSize = 0 } = Astro.props;
+interface Props { groups: { country: string; regions: string[] }[]; label: string; count: number; pageSize?: number; sortable?: boolean; }
+const { groups, label, count, pageSize = 0, sortable = false } = Astro.props;
 const defaultCountry = groups.find(group => group.country === "ウクライナ")?.country ?? "";
 ---
 <region-filter data-page-size={pageSize} data-label={label}>
@@ -8,7 +8,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
     <label>国<select data-country-select><option value="">すべての国</option>{groups.map(group => <option value={group.country} selected={group.country === defaultCountry}>{group.country}</option>)}</select></label>
     <label>地域<select data-region-select disabled={!defaultCountry}><option value="">すべての地域</option>{groups.flatMap(group => group.regions.map(region => <option value={region} data-country={group.country} hidden={group.country !== defaultCountry} disabled={group.country !== defaultCountry}>{region}</option>))}</select></label>
   </div>
-  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{count}件の{label}</p></div>
+  <div class="region-heading">{sortable && <select class="report-sort" data-report-sort aria-label="レポートの並び順" hidden><option value="newest">新しい順</option><option value="oldest">古い順</option></select>}<p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{count}件の{label}</p></div>
   <div class="empty-copy" data-region-empty hidden><p>この地域の{label}は準備中です。</p><button class="reset-filter" type="button" data-reset>絞り込みを解除</button></div>
   <slot />
   {pageSize > 0 && <nav class="pagination" aria-label="写真のページ" data-pagination hidden><button type="button" data-previous aria-label="前のページ">←</button><span data-pages></span><button type="button" data-next aria-label="次のページ">→</button></nav>}
@@ -29,6 +29,15 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
       const next = this.querySelector<HTMLButtonElement>("[data-next]");
       if (!controls || !country || !region || !count || !empty) return;
       const items = [...this.querySelectorAll<HTMLElement>("[data-locations]")].map(item => ({ item, locations: JSON.parse(item.dataset.locations ?? "[]") as {country: string; name: string}[] }));
+      const sort = this.querySelector<HTMLSelectElement>("[data-report-sort]");
+      if (sort) {
+        sort.hidden = false;
+        sort.addEventListener("change", () => {
+          const direction = sort.value === "oldest" ? 1 : -1;
+          const sorted = [...items].sort((a, b) => direction * (Date.parse(a.item.dataset.publishedAt ?? "") - Date.parse(b.item.dataset.publishedAt ?? "")));
+          for (const entry of sorted) entry.item.parentElement?.append(entry.item);
+        });
+      }
       const pageSize = Number(this.dataset.pageSize) || 0;
       const url = new URL(window.location.href);
       const selectedCountry = url.searchParams.get("country");
@@ -127,7 +136,8 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
   select { width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
   select:hover { border-color: var(--accent); }
   select:disabled { opacity: .45; cursor: default; }
-  .region-heading { display: flex; justify-content: end; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .region-heading { display: flex; justify-content: end; align-items: center; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .report-sort { width: auto; margin-right: auto; }
   .empty-copy { padding-block: 48px; }
   button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
   button:hover:not(:disabled) { color: var(--accent); }
