@@ -16,8 +16,8 @@ const { report, previous, next } = Astro.props;
     {report.image && <figure><img src={report.image} alt={report.alt} width={report.width} height={report.height} />{report.caption && <figcaption class="meta">{report.caption}</figcaption>}</figure>}
     <div class="article-body prose">{report.content ? <Fragment set:html={report.content} /> : <p>本文は準備中です。</p>}</div>
     {(previous || next) && <nav class="report-pagination" aria-label="前後の記事">
-      {previous && <div class="previous-report"><p class="meta">前の記事</p><NavigationLink href={`/reports/${previous.id}/`} label={previous.title} back /></div>}
-      {next && <div class="next-report"><p class="meta">次の記事</p><NavigationLink href={`/reports/${next.id}/`} label={next.title} /></div>}
+      {previous && <div class="previous-report"><NavigationLink href={`/reports/${previous.id}/`} label="前の記事" back /></div>}
+      {next && <div class="next-report"><NavigationLink href={`/reports/${next.id}/`} label="次の記事" /></div>}
     </nav>}
     <nav class="next-links" aria-label="記事の関連ページ"><NavigationLink href="/reports/" label="Back to Reports" back compact /></nav>
   </article>
@@ -29,11 +29,9 @@ const { report, previous, next } = Astro.props;
   figcaption { margin-top: 16px; }
   .next-links { margin-top:48px; }
   .report-pagination { margin:64px auto 0; padding-top:32px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; overflow-wrap:anywhere; }
-  .report-pagination p { margin-bottom:12px; }
   .previous-report { grid-column:1; }
   .next-report { grid-column:2; text-align:right; }
   .report-pagination :global(a) { max-width:100%; }
-  @media (max-width:700px) { .report-pagination { grid-template-columns:minmax(0,1fr); } .next-report { grid-column:1; } }
   .article-body { max-width:none; margin-top: 64px; min-height: 160px; }
   .article-body :global(figure), .article-body :global(figure + p) { margin-top:16px; }
   .article-body :global(figcaption) { margin-top:8px; }
