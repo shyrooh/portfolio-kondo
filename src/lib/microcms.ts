@@ -368,8 +368,6 @@ export async function loadCms(
     role: "Journalist",
     ...Object.fromEntries(
       [
-        "heroTitle",
-        "heroIntroduction",
         "visionTitle",
         "visionBody",
         "career",

@@ -15,14 +15,14 @@ APIの接続先は`profile`から`settings`へ変更します。以下の`profil
 
 | 表示 | 取得元 | ルール |
 | --- | --- | --- |
-| 氏名・肩書き | コード内の固定値 `RYOSUKE KONDO` / `Journalist` | 同じ情報をAboutにも使用。Homeはデザインの欧文大文字表記で表示 |
-| メイン見出し | `profile.heroTitle` | 追加設計。デザイン指定の改行を保持 |
-| 紹介文 | `profile.heroIntroduction` | 追加設計。プレーンテキストの改行を保持 |
+| 氏名・肩書き | コード内の固定値 `RYOSUKE KONDO` / `Journalist` | Aboutに表示。Home本文の独立表示は削除し、氏名は共通ヘッダーに表示。読み上げ用のページ見出しは保持 |
 | Hero写真 | `settings.heroImage` | メディア一覧から選択。未設定なら省略し、記事画像で補わない。装飾画像としてaltは空文字。写真説明・場所は表示しない |
 | 最新記事 | `reports` | 画像付き一覧からサイト内の記事詳細へ遷移 |
 | 選択写真 | `profile.featuredPhotos` → `gallery` | 選択順の手動スライド。未選択なら省略 |
 
-Heroの見出し・紹介文が未入力のときに新たなコピーを生成しません。正式公開前に提供済み原稿を登録します。CMSへ接続済み。未入力の紹介文は省略し、Homeの主見出しはheroTitle→登録氏名→固定UIのHomeの順に表示します。
+トップも共通ヘッダーを最初から表示し、スクロール中はstickyで画面上端に追従する。スクロールによる出現・非表示の切り替えは行わない。
+
+トップの見出し・紹介文は廃止し、`heroTitle`・`heroIntroduction`をCMS項目と取得処理から削除します。削除前の原稿は `cms/migrations/removed-home-copy-2026-12-28.json` に退避します。読み上げ用の主見出しは固定の氏名を使用します。
 
 ## 記事一覧・記事詳細
 
@@ -74,7 +74,9 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 ヘッダーメニューの5遷移先（Vision・Reports・Gallery・About・Contact）には、本文末尾・共通フッター直前に「← Back to Home」を1つ配置します。追加CMS項目ではなく固定UIの `/` へのリンクで、閲覧履歴依存の戻る操作ではありません。PC・SPとReports/Galleryの0件表示も共通 `Page Return / Device` を参照し、通常・Hover・Focusは共通Text Linkから継承します。Home自身には置かず、記事詳細のBack to Reportsや404の既存復帰リンクは重複させません。これもキャンバス仕様であり、コード反映は未実施です。
 
-### Vision
+### Vision（Aboutへ統合）
+
+- コードでは独立したVisionページを廃止し、以下の見出し・本文をAboutの略歴の後へ表示する。CMSの既存フィールドを継続使用し、原稿の移動・削除は行わない。旧 `/vision/` は `/about/` へ転送する。キャンバスは未反映。
 
 - 見出しは `profile.visionTitle`、本文は `profile.visionBody`。ページ名Visionとは区別する。
 - 保存データのPC/SPは同じ `Vision Draft / Device` を参照し、見出し1つと2段落の本文で構成される。3原則・独立した導入文・写真枠はないためCMS項目を作らない。
@@ -82,6 +84,10 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 - 現在の文章はユーザー依頼の確認用サンプル。正式原稿として登録・公開しない。原稿未提供時の本番表示はページ名と準備中案内。
 
 ### About
+
+- ページ先頭の見出し・ブラウザタイトル・共通ナビは「About」。略歴の後にある取材姿勢の見出し `profile.visionTitle` は「Why I Report」とする。URLは `/about/`。
+
+- 人物写真・略歴に続けて、既存の `profile.visionTitle`・`profile.visionBody` を表示する。トップ本文のView Visionボタンと共通ナビのVision項目を削除し、Aboutは共通ナビから閲覧できる。
 
 - 人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`から取得します。氏名と略歴の間に最大幅400px・自然な縦横比で表示し、SPは画面幅に収めます。写真未登録なら枠ごと省略し、写真がある場合の代替テキスト未入力・不正な画像URL・寸法はビルドエラーにします。ローカル実装と本番CMSの2項目追加は完了し、全5 APIの定義一致を確認しました。2026-12-18に開発確認サイトへデプロイし、公開AboutのHTMLとビルドの一致を確認しました。人物写真と代替テキストの公開後に再デプロイし、PC/SPで写真表示と横はみ出しがないことを確認しました。キャンバス反映は未実施です。差し替え後は公開と再ビルドが必要です。
 
@@ -110,7 +116,7 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 ## その他の取得元
 
-- Hero写真：`settings.heroImage`。写真説明・場所は表示しません。Heroの案内は `/vision/` への通常リンク。
+- Hero写真：`settings.heroImage`。写真説明・場所は表示しません。HeroからVision・Aboutへの専用リンクは置きません。
 - Visionの見出し・本文：`profile.visionTitle` / `profile.visionBody`。見出しと段落以外の原則・専用画像・独立導入は設けない。正式原稿は未提供。
 - 略歴：`profile.career`（テキストエリア）。人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`。年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
 - 掲載媒体・支援企業のロゴ表示は現行仕様に含めない。ロゴ用APIやprofile内のロゴ項目は設けない。

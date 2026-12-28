@@ -4,18 +4,6 @@
   "type": "object",
   "apiFields": [
     {
-      "fieldId": "heroTitle",
-      "name": "Homeのメイン見出し",
-      "kind": "textArea",
-      "required": false
-    },
-    {
-      "fieldId": "heroIntroduction",
-      "name": "Homeの紹介文",
-      "kind": "textArea",
-      "required": false
-    },
-    {
       "fieldId": "visionTitle",
       "name": "Visionの見出し",
       "kind": "textArea",

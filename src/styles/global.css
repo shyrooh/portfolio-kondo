@@ -82,26 +82,11 @@ img {
   font-family: "Noto Serif JP", serif;
 }
 .site-header {
-  border-bottom: 1px solid var(--line);
-}
-.site-header.scroll-header {
-  position: fixed;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
   z-index: 10;
   background: var(--bg);
-  transform: translateY(-100%);
-  transition: transform 280ms ease-out;
-}
-.site-header.scroll-header:is(.is-visible, :focus-within) {
-  transform: none;
-}
-.site-header.scroll-header:focus-within {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-header.scroll-header {
-    transition: none;
-  }
+  border-bottom: 1px solid var(--line);
 }
 .header-inner {
   height: 88px;

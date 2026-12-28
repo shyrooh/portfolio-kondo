@@ -73,7 +73,8 @@ test("5 API・176写真の全件取得、参照解決、手動順序、JST日付
   assert.equal(data.gallery.length, 176);
   assert.equal(data.profile.name, "RYOSUKE KONDO");
   assert.equal(data.profile.role, "Journalist");
-  assert.equal(data.profile.heroTitle, "一行目\n二行目");
+  assert.ok(!Object.hasOwn(data.profile, "heroTitle"));
+  assert.ok(!Object.hasOwn(data.profile, "heroIntroduction"));
   assert.equal(calls.filter(([name]) => name === "gallery").length, 2);
   assert.deepEqual(
     data.featuredPhotos.map((v) => v.id),
