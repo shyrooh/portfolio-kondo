@@ -28,12 +28,31 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
       contentEn:
         '<p>English body</p><a href="/reports/">All reports</a><script>bad()</script>',
       publishedAt: "2026-06-11T16:00:00Z",
-      location: [{ id: "place" }],
+      location: [
+        { id: "place" },
+        { id: "im798lcx09i" },
+        { id: "qy1ecaqhnc35" },
+      ],
       eyecatch: image,
       eyecatchAltEn: "English image",
     };
     const values = {
-      locations: [location],
+      locations: [
+        location,
+        {
+          ...location,
+          id: "im798lcx09i",
+          name: "日本語の確認済み地名",
+          nameEn: "Confirmed English city",
+        },
+        {
+          ...location,
+          id: "qy1ecaqhnc35",
+          name: "未翻訳の地名",
+          nameEn: "",
+          countryEn: "",
+        },
+      ],
       categories: [],
       reports: [
         report,
@@ -66,32 +85,36 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
       },
     };
     const preload = join(temporary, "cms.mjs");
-    writeFileSync(
-      preload,
-      `const values = ${JSON.stringify(values)}; globalThis.fetch = async input => { const url = new URL(input); const endpoint = url.pathname.split('/').at(-1); if (!(endpoint in values)) throw Error('Unexpected request'); const data = values[endpoint]; return Response.json(endpoint === 'profile' ? data : { contents: data, offset: 0, totalCount: data.length }); };`,
-    );
-    const output = join(temporary, "dist");
-    const result = spawnSync(
-      process.execPath,
-      [
-        "--import",
+    const writeFixture = () =>
+      writeFileSync(
         preload,
-        "node_modules/astro/bin/astro.mjs",
-        "build",
-        "--outDir",
-        output,
-      ],
-      {
-        cwd: new URL("../", import.meta.url),
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          MICROCMS_SERVICE_DOMAIN: "fixture",
-          MICROCMS_API_KEY: "fixture",
-          SITE_URL: "https://example.test",
+        `const values = ${JSON.stringify(values)}; globalThis.fetch = async input => { const url = new URL(input); const endpoint = url.pathname.split('/').at(-1); if (!(endpoint in values)) throw Error('Unexpected request'); const data = values[endpoint]; return Response.json(endpoint === 'profile' ? data : { contents: data, offset: 0, totalCount: data.length }); };`,
+      );
+    writeFixture();
+    const output = join(temporary, "dist");
+    const build = () =>
+      spawnSync(
+        process.execPath,
+        [
+          "--import",
+          preload,
+          "node_modules/astro/bin/astro.mjs",
+          "build",
+          "--outDir",
+          output,
+        ],
+        {
+          cwd: new URL("../", import.meta.url),
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            MICROCMS_SERVICE_DOMAIN: "fixture",
+            MICROCMS_API_KEY: "fixture",
+            SITE_URL: "https://example.test",
+          },
         },
-      },
-    );
+      );
+    const result = build();
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const html = (path) => readFileSync(join(output, path), "utf8");
     const ready = html("en/reports/ready/index.html");
@@ -118,6 +141,14 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
     ]) {
       assert.match(html(`en/${path}.html`), new RegExp(text));
     }
+    const mapPage = html("en/reports/index.html");
+    assert.match(mapPage, /Report locations/);
+    assert.match(mapPage, /Confirmed English city/);
+    assert.match(mapPage, /href="\/en\/reports\/ready\/"/);
+    assert.doesNotMatch(
+      mapPage,
+      /日本語の確認済み地名|未翻訳の地名|キーウ|取材地の地図/,
+    );
     const album = html("en/gallery/place/index.html");
     assert.match(album, /Test city/);
     assert.match(album, /href="\/en\/reports\/ready\/"/);
@@ -131,6 +162,28 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
     assert.match(html("en/404.html"), /<html lang="en">/);
     assert.match(html("en/404.html"), /could not be found/);
     assert.match(html("reports/ready/index.html"), /日本語本文/);
+    values.locations.forEach((location) => {
+      location.nameEn = "";
+      location.countryEn = "";
+    });
+    writeFixture();
+    const untranslatedPlaces = build();
+    assert.equal(
+      untranslatedPlaces.status,
+      0,
+      untranslatedPlaces.stdout + untranslatedPlaces.stderr,
+    );
+    assert.match(
+      html("en/reports/index.html"),
+      /Map locations are not available in English/,
+    );
+    assert.doesNotMatch(html("en/reports/index.html"), /class="report-map"/);
+    assert.match(
+      html("en/gallery/place/index.html"),
+      /not yet available in English/,
+    );
+    assert.doesNotMatch(html("en/gallery/place/index.html"), /hreflang=/);
+    assert.match(html("reports/index.html"), /取材地の地図/);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
