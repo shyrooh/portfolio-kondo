@@ -149,6 +149,7 @@ test("current bilingual routes retain Home Contact, consolidated About, sorting 
     assert.match(html("en/404.html"), /could not be found/);
     assert.match(html("en/vision/index.html"), /\/en\/about\//);
     assert.equal(existsSync(join(output, "en/contact/index.html")), false);
+    values.reports[0].eyecatchAltEn = "";
     values.settings.careerEn = "";
     values.settings.visionTitleEn = "";
     values.settings.visionBodyEn = "";
@@ -160,6 +161,11 @@ test("current bilingual routes retain Home Contact, consolidated About, sorting 
       untranslated.status,
       0,
       untranslated.stdout + untranslated.stderr,
+    );
+    assert.match(html("en/index.html"), /English report/);
+    assert.doesNotMatch(
+      html("en/index.html"),
+      /No English reports are available yet/,
     );
     assert.match(html("en/about/index.html"), /not yet available in English/);
     assert.doesNotMatch(
