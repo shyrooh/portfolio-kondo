@@ -38,7 +38,7 @@ function api(overrides = {}, calls = []) {
     })),
     locations: [location],
     categories: [{ id: "cat", name: "分類" }],
-    profile: {
+    settings: {
       name: "確認済みの氏名",
       role: "Journalist",
       heroTitle: "一行目\n二行目",
@@ -58,7 +58,7 @@ function api(overrides = {}, calls = []) {
     calls.push([endpoint, url.searchParams.get("offset")]);
     const data = values[endpoint];
     if (data instanceof Response) return data;
-    if (endpoint === "profile") return Response.json(data);
+    if (endpoint === "settings") return Response.json(data);
     const offset = Number(url.searchParams.get("offset"));
     return Response.json({
       contents: data.slice(offset, offset + 100),
@@ -71,7 +71,8 @@ test("5 API・176写真の全件取得、参照解決、手動順序、JST日付
   const calls = [];
   const data = await loadCms(env, api({}, calls));
   assert.equal(data.gallery.length, 176);
-  assert.equal(data.profile.name, "確認済みの氏名");
+  assert.equal(data.profile.name, "RYOSUKE KONDO");
+  assert.equal(data.profile.role, "Journalist");
   assert.equal(data.profile.heroTitle, "一行目\n二行目");
   assert.equal(calls.filter(([name]) => name === "gallery").length, 2);
   assert.deepEqual(
@@ -91,14 +92,15 @@ test("空プロフィール・空リストは空状態、認証/応答不正は�
   const empty = await loadCms(
     env,
     api({
-      profile: new Response("", { status: 404 }),
+      settings: new Response("", { status: 404 }),
       reports: [],
       gallery: [],
       locations: [],
       categories: [],
     }),
   );
-  assert.equal(empty.profile.name, "");
+  assert.equal(empty.profile.name, "RYOSUKE KONDO");
+  assert.equal(empty.profile.role, "Journalist");
   assert.deepEqual(empty.contacts, []);
   assert.deepEqual(empty.featuredPhotos, []);
   await assert.rejects(
@@ -249,7 +251,7 @@ test("Galleryは撮影時期の新しい順、同じ月の年月のみは日付�
     env,
     api({
       gallery: dates.map(([id, takenDate]) => ({ ...photo, id, takenDate })),
-      profile: { featuredPhotos: [{ id: "old" }, { id: "new" }] },
+      settings: { featuredPhotos: [{ id: "old" }, { id: "new" }] },
     }),
   );
   assert.deepEqual(
@@ -344,20 +346,20 @@ test("記事での画像追加・削除に応じて変わり、記事0件・本�
   }
 });
 
-test("人物写真は任意で、登録時は画像と代替テキストを検証する", async () => {
+test("人物写真は任意で、画像を検証し代替テキストは指定値を使う", async () => {
   const absent = await loadCms(env, api());
   assert.equal(absent.portrait.url, "");
   const data = await loadCms(
     env,
-    api({ profile: { portrait: image, portraitAlt: "本人の肖像" } }),
+    api({ settings: { portrait: image, portraitAlt: "本人の肖像" } }),
   );
   assert.equal(data.portrait.url, `${image.url}?w=1600&fit=max`);
   assert.equal(data.portrait.width, image.width);
   assert.equal(data.portrait.height, image.height);
-  assert.equal(data.portrait.alt, "本人の肖像");
+  assert.equal(data.portrait.alt, "RYOSUKE KONDOの人物写真");
+  const withoutAlt = await loadCms(env, api({ settings: { portrait: image } }));
+  assert.equal(withoutAlt.portrait.alt, "RYOSUKE KONDOの人物写真");
   for (const profile of [
-    { portrait: image },
-    { portrait: image, portraitAlt: " " },
     {
       portrait: { ...image, url: "http://example.com/photo.jpg" },
       portraitAlt: "肖像",
@@ -365,8 +367,23 @@ test("人物写真は任意で、登録時は画像と代替テキストを検�
     { portrait: { ...image, width: 0 }, portraitAlt: "肖像" },
   ]) {
     await assert.rejects(
-      loadCms(env, api({ profile })),
+      loadCms(env, api({ settings: profile })),
       /text|HTTPS|dimensions/,
     );
   }
+});
+
+test("トップ画像はサイト設定の画像だけを使い、未設定なら記事画像で補わない", async () => {
+  const selected = await loadCms(env, api({ settings: { heroImage: image } }));
+  assert.equal(selected.heroImage.url, image.url + "?w=1600&fit=max");
+  assert.equal(selected.heroImage.width, image.width);
+  const empty = await loadCms(
+    env,
+    api({ reports: [{ ...report, eyecatch: image }] }),
+  );
+  assert.equal(empty.heroImage.url, "");
+  await assert.rejects(
+    loadCms(env, api({ settings: { heroImage: { ...image, width: 0 } } })),
+    /invalid image dimensions/,
+  );
 });

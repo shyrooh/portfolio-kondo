@@ -1,8 +1,8 @@
 {
   "apis": [
     {
-      "name": "プロフィール",
-      "endpoint": "profile",
+      "name": "サイト設定",
+      "endpoint": "settings",
       "type": "object"
     },
     {

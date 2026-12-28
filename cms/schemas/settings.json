@@ -1,20 +1,8 @@
 {
-  "endpoint": "profile",
-  "name": "プロフィール",
+  "endpoint": "settings",
+  "name": "サイト設定",
   "type": "object",
   "apiFields": [
-    {
-      "fieldId": "name",
-      "name": "氏名・英語表記",
-      "kind": "text",
-      "required": false
-    },
-    {
-      "fieldId": "role",
-      "name": "肩書き",
-      "kind": "text",
-      "required": false
-    },
     {
       "fieldId": "heroTitle",
       "name": "Homeのメイン見出し",
@@ -77,9 +65,9 @@
       "required": false
     },
     {
-      "fieldId": "portraitAlt",
-      "name": "人物写真の代替テキスト",
-      "kind": "text",
+      "fieldId": "heroImage",
+      "name": "Home",
+      "kind": "media",
       "required": false
     }
   ],

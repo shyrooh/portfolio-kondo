@@ -86,3 +86,38 @@ test("Galleryは本番スキーマを維持し、掲載記事用の手動参照�
     [],
   );
 });
+
+test("サイト設定は本番定義と一致し、指定された固定情報を含めない", async () => {
+  const current = JSON.parse(
+    await readFile(
+      new URL("../cms/production/settings.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const desired = schemas.find((schema) => schema.endpoint === "settings");
+  assert.equal(desired.name, "サイト設定");
+  assert.deepEqual(
+    diffSchema(desired, { ...current, name: desired.name, type: desired.type }),
+    [],
+  );
+  assert.deepEqual(
+    desired.apiFields.map((field) => field.fieldId),
+    [
+      "heroTitle",
+      "heroIntroduction",
+      "visionTitle",
+      "visionBody",
+      "featuredPhotos",
+      "career",
+      "contactEmail",
+      "linkedinUrl",
+      "xUrl",
+      "portrait",
+      "heroImage",
+    ],
+  );
+  assert.equal(
+    desired.apiFields.find((field) => field.fieldId === "heroImage").kind,
+    "media",
+  );
+});
