@@ -35,7 +35,13 @@ function element(properties = {}) {
   };
 }
 
-function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
+function setup(
+  pageSize = 0,
+  query = "",
+  itemCount = 9,
+  narrow = false,
+  sortable = false,
+) {
   const media = {
     matches: narrow,
     addEventListener(_event, listener) {
@@ -98,7 +104,14 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
       },
     }),
   );
+  const sort = element({ value: "newest", hidden: true });
+  const list = element();
+  items.forEach((item, index) => {
+    item.dataset.publishedAt = `2026-01-${String(itemCount - index).padStart(2, "0")}`;
+    item.parentElement = list;
+  });
   const selectors = {
+    "[data-report-sort]": sortable ? sort : null,
     ".region-controls": controls,
     "[data-country-select]": country,
     "[data-region-select]": region,
@@ -143,6 +156,8 @@ function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
   filter.connectedCallback();
   return {
     filter,
+    sort,
+    list,
     browser,
     media,
     country,
@@ -323,4 +338,21 @@ test("拡大写真に合わせて一覧ページとURLを前後に同期し、�
     new URL(ui.browser.location.href).searchParams.get("page"),
     null,
   );
+});
+
+test("report sorting uses publication dates and preserves region filtering", () => {
+  const ui = setup(0, "", 9, false, true);
+  assert.equal(ui.sort.hidden, false);
+  ui.sort.value = "oldest";
+  ui.sort.change();
+  assert.deepEqual(ui.list.children, [...ui.items].reverse());
+  assert.equal(ui.items[8].hidden, true);
+  ui.list.children = [];
+  ui.sort.value = "newest";
+  ui.sort.change();
+  assert.deepEqual(ui.list.children, ui.items);
+  ui.region.value = "キーウ";
+  ui.region.change();
+  assert.equal(ui.items.filter((item) => !item.hidden).length, 1);
+  assert.equal(ui.items[7].hidden, false);
 });
