@@ -66,3 +66,28 @@ test("スクロール位置の復元と、写真なし・ほかのページの�
   assert.equal(state.classes.size, 0);
   assert.equal(state.windowEvents.size, 0);
 });
+
+test("モバイルメニュー内の同一ページリンクを押すとメニューを閉じる", () => {
+  const navEvents = new Map();
+  let closed = false;
+  const menu = {
+    querySelector: (selector) =>
+      selector === "nav"
+        ? {
+            addEventListener: (name, listener) => navEvents.set(name, listener),
+          }
+        : null,
+    addEventListener() {},
+    close: () => {
+      closed = true;
+    },
+  };
+  vm.runInNewContext(ts.transpileModule(script, {}).outputText, {
+    document: {
+      querySelector: (selector) => (selector === "#mobile-menu" ? menu : null),
+      addEventListener: (_, listener) => listener(),
+    },
+  });
+  navEvents.get("click")();
+  assert.equal(closed, true);
+});

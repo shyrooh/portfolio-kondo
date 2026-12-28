@@ -1,10 +1,19 @@
 {
   "apiFields": [
     {
+      "fieldId": "heroImage",
+      "name": "トップページ｜先頭の写真",
+      "kind": "media",
+      "description": "トップページ（/）の最上部に表示する写真です。登録済みの画像から1件選択してください。",
+      "required": false,
+      "imageSizeValidation": null,
+      "initialValue": null
+    },
+    {
       "fieldId": "heroTitle",
-      "name": "Homeのメイン見出し",
+      "name": "トップページ｜メイン見出し",
       "kind": "textArea",
-      "description": null,
+      "description": "トップページ（/）の先頭写真の下に表示する、大きな見出しです。改行も反映されます。",
       "required": false,
       "textSizeLimitValidation": null,
       "patternMatchValidation": null,
@@ -12,29 +21,9 @@
     },
     {
       "fieldId": "heroIntroduction",
-      "name": "Homeの紹介文",
+      "name": "トップページ｜紹介文",
       "kind": "textArea",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "initialValue": null
-    },
-    {
-      "fieldId": "visionTitle",
-      "name": "Visionの見出し",
-      "kind": "textArea",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "initialValue": null
-    },
-    {
-      "fieldId": "visionBody",
-      "name": "Visionの本文",
-      "kind": "textArea",
-      "description": null,
+      "description": "トップページ（/）のメイン見出しの下に表示する紹介文です。",
       "required": false,
       "textSizeLimitValidation": null,
       "patternMatchValidation": null,
@@ -42,75 +31,92 @@
     },
     {
       "fieldId": "featuredPhotos",
-      "name": "トップ掲載写真",
+      "name": "トップページ｜Galleryの掲載写真",
       "kind": "relationList",
-      "description": null,
+      "description": "トップページ（/）のGalleryに表示する写真を選びます。選択順で表示します。Galleryページ全体の写真一覧には影響しません。",
       "required": false,
       "relationListCountLimitValidation": null,
       "listViewFieldId": "DEFAULT",
       "referencedApiEndpoint": "gallery"
     },
     {
-      "fieldId": "career",
-      "name": "略歴",
+      "fieldId": "contacts",
+      "name": "トップページ｜Contactの連絡先",
+      "kind": "repeater",
+      "description": "トップページ最下部のContact（/#contact）に表示します。表示名とメールアドレスまたはURLを入力し、追加・削除・並び替えができます。",
+      "required": false,
+      "repeaterCountLimitValidation": null,
+      "customFieldIds": ["contactLink"]
+    },
+    {
+      "fieldId": "visionTitle",
+      "name": "Visionページ｜本文の見出し",
       "kind": "textArea",
-      "description": null,
+      "description": "Visionページ（/vision/）の「Vision」の下に表示する見出しです。",
       "required": false,
       "textSizeLimitValidation": null,
       "patternMatchValidation": null,
       "initialValue": null
     },
     {
-      "fieldId": "contactEmail",
-      "name": "公開メールアドレス",
-      "kind": "text",
-      "description": null,
+      "fieldId": "visionBody",
+      "name": "Visionページ｜本文",
+      "kind": "textArea",
+      "description": "Visionページ（/vision/）の本文です。空行で段落を分けられます。",
       "required": false,
       "textSizeLimitValidation": null,
       "patternMatchValidation": null,
-      "isUnique": false,
-      "initialValue": null
-    },
-    {
-      "fieldId": "linkedinUrl",
-      "name": "LinkedIn URL",
-      "kind": "text",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "isUnique": false,
-      "initialValue": null
-    },
-    {
-      "fieldId": "xUrl",
-      "name": "X URL",
-      "kind": "text",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "isUnique": false,
       "initialValue": null
     },
     {
       "fieldId": "portrait",
-      "name": "人物写真",
+      "name": "Aboutページ｜人物写真",
       "kind": "media",
-      "description": null,
+      "description": "Aboutページ（/about/）の氏名と略歴の間に表示する人物写真です。",
       "required": false,
       "imageSizeValidation": null,
       "initialValue": null
     },
     {
-      "fieldId": "heroImage",
-      "name": "Home",
-      "kind": "media",
-      "description": null,
+      "fieldId": "career",
+      "name": "Aboutページ｜略歴",
+      "kind": "textArea",
+      "description": "Aboutページ（/about/）の人物写真の下に表示する略歴です。",
       "required": false,
-      "imageSizeValidation": null,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
       "initialValue": null
     }
   ],
-  "customFields": []
+  "customFields": [
+    {
+      "fieldId": "contactLink",
+      "name": "連絡先",
+      "fieldOrderByColumn": [["label", "value"]],
+      "fields": [
+        {
+          "fieldId": "label",
+          "name": "表示名",
+          "kind": "text",
+          "description": null,
+          "required": true,
+          "textSizeLimitValidation": null,
+          "patternMatchValidation": null,
+          "isUnique": false,
+          "initialValue": null
+        },
+        {
+          "fieldId": "value",
+          "name": "メールアドレスまたはURL",
+          "kind": "text",
+          "description": "メールアドレス、またはhttps://で始まるURLを入力してください。",
+          "required": true,
+          "textSizeLimitValidation": null,
+          "patternMatchValidation": null,
+          "isUnique": false,
+          "initialValue": null
+        }
+      ]
+    }
+  ]
 }
