@@ -53,6 +53,27 @@
       "kind": "textArea",
       "required": false,
       "description": "Aboutページ（/about/）の人物写真の下に表示する略歴です。"
+    },
+    {
+      "fieldId": "visionTitleEn",
+      "name": "Visionページ｜本文の見出し（英語）",
+      "kind": "textArea",
+      "required": false,
+      "description": "Visionページ（/vision/）の「Vision」の下に表示する見出しです。"
+    },
+    {
+      "fieldId": "visionBodyEn",
+      "name": "Visionページ｜本文（英語）",
+      "kind": "textArea",
+      "required": false,
+      "description": "Visionページ（/vision/）の本文です。空行で段落を分けられます。"
+    },
+    {
+      "fieldId": "careerEn",
+      "name": "Aboutページ｜略歴（英語）",
+      "kind": "textArea",
+      "required": false,
+      "description": "Aboutページ（/about/）の人物写真の下に表示する略歴です。"
     }
   ],
   "customFields": [
@@ -72,9 +93,15 @@
           "kind": "text",
           "required": true,
           "description": "メールアドレス、またはhttps://で始まるURLを入力してください。"
+        },
+        {
+          "fieldId": "labelEn",
+          "name": "表示名（英語）",
+          "kind": "text",
+          "required": false
         }
       ],
-      "fieldOrderByColumn": [["label", "value"]]
+      "fieldOrderByColumn": [["label", "value", "labelEn"]]
     }
   ]
 }

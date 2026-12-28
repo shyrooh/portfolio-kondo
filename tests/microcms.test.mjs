@@ -433,3 +433,219 @@ test("連絡先の不正な形式・未入力・危険なリンクを拒否す�
     assert.throws(() => contactLinks({ contacts }), /CMS:/);
   }
 });
+
+test("English fields never silently fall back to Japanese; common contacts and IDs remain", async () => {
+  const data = await loadCms(env, api(), "en");
+  assert.equal(data.profile.name, "RYOSUKE KONDO");
+  assert.equal(data.reports[0].id, "report");
+  assert.equal(data.reports[0].title, "");
+  assert.equal(data.reports[0].content, "");
+  assert.equal(data.reports[0].translated, false);
+  assert.equal(data.reports[0].category, "");
+  assert.deepEqual(data.locations, []);
+  assert.deepEqual(data.gallery, []);
+});
+
+test("English content, metadata, images and sanitization use only confirmed English fields", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          titleEn: "English title",
+          contentEn:
+            '<p>English body<a href="/reports/other/">Related</a></p><script>bad()</script><table><tr><td>Cell</td></tr></table>',
+          eyecatch: image,
+          eyecatchAltEn: "Confirmed English description",
+          eyecatchCaptionEn: "English caption",
+        },
+      ],
+      gallery: [
+        {
+          ...photo,
+          id: "photo-0",
+          titleEn: "English photo",
+          photoAltEn: "English alt",
+          takenDateEn: "Spring 2026",
+        },
+      ],
+      locations: [
+        {
+          ...location,
+          nameEn: "Confirmed city",
+          countryEn: "Confirmed country",
+        },
+      ],
+      categories: [{ id: "cat", name: "分類", nameEn: "English category" }],
+      settings: {
+        careerEn: "English career",
+        contacts: [
+          {
+            fieldId: "contactLink",
+            label: "メール",
+            labelEn: "Email",
+            value: "writer@example.com",
+          },
+        ],
+        featuredPhotos: [{ id: "photo-0" }],
+      },
+    }),
+    "en",
+  );
+  assert.equal(data.profile.name, "RYOSUKE KONDO");
+  assert.equal(data.contacts[0].href, "mailto:writer@example.com");
+  assert.equal(data.reports[0].translated, true);
+  assert.equal(data.reports[0].date, "12.06.2026");
+  assert.equal(data.reports[0].category, "English category");
+  assert.equal(data.reports[0].alt, "Confirmed English description");
+  assert.equal(data.gallery[0].takenDate, "Spring 2026");
+  assert.equal(data.featuredPhotos.length, 1);
+  assert.equal(data.locations[0].name, "Confirmed city");
+  assert.match(data.reports[0].content, /href="\/en\/reports\/other\/"/);
+  assert.match(data.reports[0].content, /Table \(scroll horizontally\)/);
+  assert.doesNotMatch(data.reports[0].content, /script|bad\(/);
+});
+
+test("Missing English image alt omits the image, incomplete or stripped body is not published", async () => {
+  for (const contentEn of [
+    "",
+    "<script>bad()</script>",
+    "<p>   </p>",
+    "<p>&nbsp;</p>",
+  ]) {
+    const data = await loadCms(
+      env,
+      api({
+        reports: [{ ...report, titleEn: "Title", contentEn, eyecatch: image }],
+      }),
+      "en",
+    );
+    assert.equal(data.reports[0].translated, false);
+    assert.equal(data.reports[0].image, "");
+  }
+  await assert.rejects(
+    loadCms(env, api({ reports: [{ ...report, titleEn: 123 }] }), "en"),
+    /invalid text/,
+  );
+});
+
+test("English photo order uses shared source dates and links only translated reports", async () => {
+  const translated = {
+    ...report,
+    titleEn: "Translated",
+    contentEn: `<p>English</p><img src="${image.url}">`,
+  };
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        translated,
+        { ...translated, id: "untranslated", contentEn: "" },
+      ],
+      gallery: [
+        {
+          ...photo,
+          id: "old",
+          takenDate: "2025年1月",
+          takenDateEn: "January 2025",
+          photoAltEn: "Older",
+        },
+        {
+          ...photo,
+          id: "new",
+          takenDate: "2026年1月",
+          takenDateEn: "January 2026",
+          photoAltEn: "Newer",
+        },
+      ],
+    }),
+    "en",
+  );
+  assert.deepEqual(
+    data.gallery.map((photo) => photo.id),
+    ["new", "old"],
+  );
+  assert.deepEqual(data.gallery[0].relatedReports, [
+    { id: "report", title: "Translated" },
+  ]);
+});
+
+test("English related links retain the shared cover source when the report image has no English alt", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          titleEn: "Translated",
+          contentEn: "<p>English body without an image</p>",
+          eyecatch: image,
+        },
+      ],
+      gallery: [{ ...photo, photoAltEn: "English gallery description" }],
+    }),
+    "en",
+  );
+  assert.equal(data.reports[0].image, "");
+  assert.equal(data.reports[0].translated, true);
+  assert.deepEqual(data.gallery[0].relatedReports, [
+    { id: "report", title: "Translated" },
+  ]);
+});
+
+test("current settings translate About and contact labels while retaining shared identity, images and destinations", async () => {
+  const settings = {
+    portrait: image,
+    heroImage: image,
+    career: "日本語略歴",
+    visionTitle: "日本語理念",
+    visionBody: "日本語本文",
+    careerEn: "Career",
+    visionTitleEn: "Vision",
+    visionBodyEn: "English body",
+    contacts: [
+      {
+        fieldId: "contactLink",
+        label: "仕事",
+        labelEn: "Work",
+        value: "writer@example.com",
+      },
+      { fieldId: "contactLink", label: "ウェブ", value: "https://example.com" },
+    ],
+  };
+  const ja = await loadCms(env, api({ settings }));
+  const en = await loadCms(env, api({ settings }), "en");
+  assert.equal(ja.profile.career, "日本語略歴");
+  assert.equal(en.profile.career, "Career");
+  assert.equal(en.portrait.url, ja.portrait.url);
+  assert.equal(en.portrait.alt, "Portrait of RYOSUKE KONDO");
+  assert.equal(en.heroImage.url, ja.heroImage.url);
+  assert.equal(en.profile.name, "RYOSUKE KONDO");
+  assert.deepEqual(en.contacts, [
+    { label: "Work", href: "mailto:writer@example.com" },
+    { label: "Website", href: "https://example.com/" },
+  ]);
+  assert.equal(ja.contacts[1].label, "ウェブ");
+  const missing = await loadCms(
+    env,
+    api({
+      settings: {
+        ...settings,
+        careerEn: "",
+        visionTitleEn: "",
+        visionBodyEn: "",
+      },
+    }),
+    "en",
+  );
+  assert.equal(missing.profile.career, "");
+  assert.equal(missing.profile.visionBody, "");
+  assert.match(
+    sanitizeContent(
+      '<a href="/#contact">Contact</a><a href="/reports/?sort=oldest">Reports</a>',
+      "en",
+    ),
+    /href="\/en\/#contact"/,
+  );
+});

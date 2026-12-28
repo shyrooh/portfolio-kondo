@@ -13,6 +13,17 @@
       "patternMatchValidation": null,
       "isUnique": false,
       "initialValue": null
+    },
+    {
+      "fieldId": "nameEn",
+      "name": "カテゴリ名（英語）",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
     }
   ],
   "customFields": []

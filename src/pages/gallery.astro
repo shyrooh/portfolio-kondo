@@ -4,7 +4,10 @@ import PageHeading from "../components/PageHeading.astro";
 import PhotoBooks from "../components/PhotoBooks.astro";
 import { getCms } from "../lib/microcms";
 import { photoAlbums } from "../lib/photoAlbums";
-const { locations, gallery } = await getCms();
+import { localeFromPath } from "../lib/i18n";
+import TranslationNotice from "../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+const { locations, gallery } = await getCms(locale);
 const albums = photoAlbums(gallery, locations);
 ---
-<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" /><PhotoBooks albums={albums} /></div></BaseLayout>
+<BaseLayout title="Gallery"><div class="wrap"><PageHeading title="Gallery" />{locale === "en" && !albums.length && <TranslationNotice />}<PhotoBooks albums={albums} /></div></BaseLayout>

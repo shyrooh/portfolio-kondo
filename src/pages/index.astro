@@ -4,7 +4,10 @@ import ReportList from "../components/ReportList.astro";
 import GallerySlideshow from "../components/GallerySlideshow.astro";
 import NavigationLink from "../components/NavigationLink.astro";
 import { getCms } from "../lib/microcms";
-const { reports, profile, featuredPhotos, heroImage, contacts } = await getCms();
+import { localeFromPath, localizedPath } from "../lib/i18n";
+const locale = localeFromPath(Astro.url.pathname);
+const { reports: allReports, profile, featuredPhotos, heroImage, contacts } = await getCms(locale);
+const reports = allReports.filter(report => locale === "ja" || report.translated);
 const imageReports = reports.filter(report => report.image);
 ---
 <BaseLayout>
@@ -13,9 +16,9 @@ const imageReports = reports.filter(report => report.image);
     <img src={heroImage.url} alt="" width={heroImage.width} height={heroImage.height} fetchpriority="high" />
   </figure>}
 
-<section class="section wrap" aria-labelledby="reports-heading"><h2 id="reports-heading">Reports</h2><div class="reports">{imageReports.length ? <ReportList reports={imageReports.slice(0,3)} /> : <p class="empty-copy">レポートは準備中です。</p>}</div><div class="section-bottom"><NavigationLink href="/reports/" label="View Reports" filled /></div></section>
-{featuredPhotos.length > 0 && <section class="section wrap" aria-labelledby="gallery-heading"><h2 id="gallery-heading">Gallery</h2><GallerySlideshow photos={featuredPhotos} /><div class="section-bottom"><NavigationLink href="/gallery/" label="View Gallery" filled /></div></section>}
-<section id="contact" class="section wrap" aria-labelledby="contact-heading"><h2 id="contact-heading">Contact</h2><div class="contact-channels">{contacts.length ? contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>) : <p class="empty-copy">連絡先は準備中です。</p>}</div></section>
+<section class="section wrap" aria-labelledby="reports-heading"><h2 id="reports-heading">Reports</h2><div class="reports">{imageReports.length ? <ReportList reports={imageReports.slice(0,3)} /> : <p class="empty-copy">{locale === "en" ? "No English reports are available yet." : "レポートは準備中です。"}</p>}</div><div class="section-bottom"><NavigationLink href={localizedPath("/reports/", locale)} label="View Reports" filled /></div></section>
+{featuredPhotos.length > 0 && <section class="section wrap" aria-labelledby="gallery-heading"><h2 id="gallery-heading">Gallery</h2><GallerySlideshow photos={featuredPhotos} /><div class="section-bottom"><NavigationLink href={localizedPath("/gallery/", locale)} label="View Gallery" filled /></div></section>}
+<section id="contact" class="section wrap" aria-labelledby="contact-heading"><h2 id="contact-heading">Contact</h2><div class="contact-channels">{contacts.length ? contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>) : <p class="empty-copy">{locale === "en" ? "Contact details are not available yet." : "連絡先は準備中です。"}</p>}</div></section>
 </BaseLayout>
 <style>
 #contact { scroll-margin-top:112px; } .contact-channels { max-width:800px; margin-inline:auto; text-align:left; } .contact-channel { display:flex; justify-content:space-between; align-items:center; min-height:88px; padding:24px 0; border-bottom:1px solid var(--line); font-size:24px; }
