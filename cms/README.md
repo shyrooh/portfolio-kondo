@@ -100,3 +100,9 @@ CMSで表示名を「サイト設定」、エンドポイントを`profile`か�
 ## 2026-12-28: 連絡先の追加・削除・並び替え
 
 settingsへ繰り返しフィールドcontactsを追加しました。カスタムフィールドcontactLinkは必須のlabel（表示名）とvalue（メールアドレスまたはURL）で構成します。本番CMSへの反映と既存3件の引き継ぎを完了し、全5 APIのスキーマ一致を確認しました。旧3項目はユーザー指定により削除し、コードの互換処理も撤去しました。編集手順は[Contactの編集](../docs/microcms.md#contactの編集2026-12-28)を参照してください。
+
+## 2026-12-28: トップの見出し・紹介文を廃止
+
+`settings.heroTitle`・`heroIntroduction`を本番のAPIスキーマから削除しました。削除前の公開原稿は [退避ファイル](migrations/removed-home-copy-2026-12-28.json) に保存し、サイトの取得処理・ローカル定義からも除去しています。Aboutで使う`visionTitle`・`visionBody`などは保持しています。MCPで再取得し、スキーマ変更は指定2項目の削除だけで、ほかの公開コンテンツも一致することを確認しました。
+
+`production/settings.json`は本番から再取得しました。最新developの連絡先管理を取り込み、全5 APIのスキーマが一致することを確認します。

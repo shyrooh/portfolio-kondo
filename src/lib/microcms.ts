@@ -370,13 +370,10 @@ export async function loadCms(
     name: "RYOSUKE KONDO",
     role: "Journalist",
     ...Object.fromEntries(
-      [
-        "heroTitle",
-        "heroIntroduction",
-        "visionTitle",
-        "visionBody",
-        "career",
-      ].map((field) => [field, text(rawProfile[field])]),
+      ["visionTitle", "visionBody", "career"].map((field) => [
+        field,
+        text(rawProfile[field]),
+      ]),
     ),
   };
   const featuredPhotos = references(rawProfile.featuredPhotos).flatMap((ref) =>

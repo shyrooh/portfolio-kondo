@@ -104,8 +104,6 @@ test("サイト設定は本番定義と一致し、指定された固定情報�
     desired.apiFields.map((field) => field.fieldId),
     [
       "heroImage",
-      "heroTitle",
-      "heroIntroduction",
       "featuredPhotos",
       "contacts",
       "visionTitle",

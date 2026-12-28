@@ -1,9 +1,0 @@
----
-import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeading from "../components/PageHeading.astro";
-import { getCms } from "../lib/microcms";
-const { profile } = await getCms();
----
-<BaseLayout title="Vision"><div class="wrap"><PageHeading title="Vision" /><section class="vision-copy prose"><h2>{profile.visionTitle}</h2>{profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</section></div></BaseLayout>
-
-<style>.vision-copy :is(h2,p) { white-space:pre-line; } .vision-copy h2 { text-align:center; margin-top:0; margin-bottom:40px; font-size:36px; } @media(max-width:700px) { .vision-copy h2 { font-size:24px; } }</style>

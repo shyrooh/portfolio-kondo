@@ -11,20 +11,6 @@
       "description": "トップページ（/）の最上部に表示する写真です。登録済みの画像から1件選択してください。"
     },
     {
-      "fieldId": "heroTitle",
-      "name": "トップページ｜メイン見出し",
-      "kind": "textArea",
-      "required": false,
-      "description": "トップページ（/）の先頭写真の下に表示する、大きな見出しです。改行も反映されます。"
-    },
-    {
-      "fieldId": "heroIntroduction",
-      "name": "トップページ｜紹介文",
-      "kind": "textArea",
-      "required": false,
-      "description": "トップページ（/）のメイン見出しの下に表示する紹介文です。"
-    },
-    {
       "fieldId": "featuredPhotos",
       "name": "トップページ｜Galleryの掲載写真",
       "kind": "relationList",
