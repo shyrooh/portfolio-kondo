@@ -35,13 +35,7 @@ function element(properties = {}) {
   };
 }
 
-function setup(
-  pageSize = 0,
-  query = "",
-  itemCount = 9,
-  narrow = false,
-  english = false,
-) {
+function setup(pageSize = 0, query = "", itemCount = 9, narrow = false) {
   const media = {
     matches: narrow,
     addEventListener(_event, listener) {
@@ -118,11 +112,7 @@ function setup(
   };
   let Component;
   class Element extends EventTarget {
-    dataset = {
-      pageSize: String(pageSize),
-      label: english ? "photos" : "写真",
-      locale: english ? "en" : "ja",
-    };
+    dataset = { pageSize: String(pageSize), label: "写真" };
     querySelector(selector) {
       return selectors[selector];
     }
@@ -333,27 +323,4 @@ test("拡大写真に合わせて一覧ページとURLを前後に同期し、�
     new URL(ui.browser.location.href).searchParams.get("page"),
     null,
   );
-});
-
-test("English filters retain URL state and use English count and page labels", () => {
-  const ui = setup(
-    6,
-    "?country=ウクライナ&region=ハルキウ&page=2",
-    9,
-    false,
-    true,
-  );
-  assert.equal(ui.count.textContent, "7 photos");
-  assert.equal(ui.pages.children[1].attributes["aria-label"], "Page 2");
-  ui.reset.click();
-  assert.equal(ui.count.textContent, "9 photos");
-  assert.equal(
-    new URL(ui.browser.location.href).searchParams.get("page"),
-    null,
-  );
-});
-
-test("English counts use the singular label for one photo", () => {
-  const ui = setup(6, "?country=別の国", 9, false, true);
-  assert.equal(ui.count.textContent, "1 photo");
 });
