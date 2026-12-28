@@ -11,13 +11,14 @@
 
 ## Home
 
+APIの接続先は`profile`から`settings`へ変更します。以下の`profile.*`はサイト内部の返却値名です。本番APIのID変更・`heroImage`追加・固定情報3項目の削除は完了しています。
+
 | 表示 | 取得元 | ルール |
 | --- | --- | --- |
-| 氏名・肩書き | `profile.name` / `profile.role` | 同じ情報をAboutにも使用。Homeはデザインの欧文大文字表記で表示 |
+| 氏名・肩書き | コード内の固定値 `RYOSUKE KONDO` / `Journalist` | 同じ情報をAboutにも使用。Homeはデザインの欧文大文字表記で表示 |
 | メイン見出し | `profile.heroTitle` | 追加設計。デザイン指定の改行を保持 |
 | 紹介文 | `profile.heroIntroduction` | 追加設計。プレーンテキストの改行を保持 |
-| Hero写真・代替テキスト | 最新記事の `eyecatch` / `eyecatchAlt` | Galleryの選択写真とは分ける |
-| Hero写真説明・場所 | 最新記事の `eyecatchCaption` / `location` | 説明が未入力なら省略し、altを見える説明文として流用しない |
+| Hero写真 | `settings.heroImage` | メディア一覧から選択。未設定なら省略し、記事画像で補わない。装飾画像としてaltは空文字。写真説明・場所は表示しない |
 | 最新記事 | `reports` | 画像付き一覧からサイト内の記事詳細へ遷移 |
 | 選択写真 | `profile.featuredPhotos` → `gallery` | 選択順の手動スライド。未選択なら省略 |
 
@@ -109,7 +110,7 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 ## その他の取得元
 
-- Hero写真とその場所：最新記事の `eyecatch` と `location`。Heroの案内は `/vision/` への通常リンク。
+- Hero写真：`settings.heroImage`。写真説明・場所は表示しません。Heroの案内は `/vision/` への通常リンク。
 - Visionの見出し・本文：`profile.visionTitle` / `profile.visionBody`。見出しと段落以外の原則・専用画像・独立導入は設けない。正式原稿は未提供。
 - 略歴：`profile.career`（テキストエリア）。人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`。年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
 - 掲載媒体・支援企業のロゴ表示は現行仕様に含めない。ロゴ用APIやprofile内のロゴ項目は設けない。
@@ -162,3 +163,7 @@ Contactには見本用のcontact@example.com、https://example.com/linkedin、ht
 ## Galleryの地域別写真集試作（2026-12-26）
 
 Gallery入口の表紙から地域別写真集へ進む構成をコード上で試作しています。共通のPhotoArchive・GallerySlideshow・PhotoLightboxを利用し、写真ごとの掲載記事リンクを維持します。design.penと本番CMSは変更していません。
+
+## 2026-12-28: 本人情報の固定値への移行
+
+氏名・英語表記、肩書き、人物写真の代替テキストは変更予定がないため、コード内の指定値に統一します。CMSの`name`・`role`・`portraitAlt`は取得しません。人物写真の画像は`settings.portrait`を維持し、画像URL・寸法の検証も維持します。既存の人物写真の代替テキスト入力に関する説明は、この変更で置き換えます。CMS側の3項目削除も確認済みです。

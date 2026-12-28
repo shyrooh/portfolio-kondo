@@ -1,28 +1,6 @@
 {
   "apiFields": [
     {
-      "fieldId": "name",
-      "name": "氏名・英語表記",
-      "kind": "text",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "isUnique": false,
-      "initialValue": null
-    },
-    {
-      "fieldId": "role",
-      "name": "肩書き",
-      "kind": "text",
-      "description": null,
-      "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "isUnique": false,
-      "initialValue": null
-    },
-    {
       "fieldId": "heroTitle",
       "name": "Homeのメイン見出し",
       "kind": "textArea",
@@ -125,14 +103,12 @@
       "initialValue": null
     },
     {
-      "fieldId": "portraitAlt",
-      "name": "人物写真の代替テキスト",
-      "kind": "text",
+      "fieldId": "heroImage",
+      "name": "Home",
+      "kind": "media",
       "description": null,
       "required": false,
-      "textSizeLimitValidation": null,
-      "patternMatchValidation": null,
-      "isUnique": false,
+      "imageSizeValidation": null,
       "initialValue": null
     }
   ],

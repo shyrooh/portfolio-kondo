@@ -236,8 +236,8 @@ export async function loadCms(
         signal: AbortSignal.timeout(30000),
       },
     );
-    // An uncreated/unpublished profile has no public object yet.
-    if (endpoint === "profile" && response.status === 404) return {};
+    // Unpublished site settings have no public object yet.
+    if (endpoint === "settings" && response.status === 404) return {};
     if (!response.ok)
       throw new Error(`CMS ${endpoint}: HTTP ${response.status}`);
     return record(await response.json());
@@ -277,7 +277,7 @@ export async function loadCms(
       list("gallery"),
       list("locations"),
       list("categories"),
-      get("profile", "?depth=0"),
+      get("settings", "?depth=0"),
     ]);
   const locations = rawLocations.map((v) => ({
     id: id(v.id),
@@ -363,21 +363,22 @@ export async function loadCms(
       takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
     );
   const portrait = media(rawProfile.portrait);
-  const portraitAlt = text(rawProfile.portraitAlt, Boolean(portrait.url));
-  const profile = Object.fromEntries(
-    [
-      "name",
-      "role",
-      "heroTitle",
-      "heroIntroduction",
-      "visionTitle",
-      "visionBody",
-      "career",
-      "contactEmail",
-      "linkedinUrl",
-      "xUrl",
-    ].map((field) => [field, text(rawProfile[field])]),
-  );
+  const profile: Record<string, string> = {
+    name: "RYOSUKE KONDO",
+    role: "Journalist",
+    ...Object.fromEntries(
+      [
+        "heroTitle",
+        "heroIntroduction",
+        "visionTitle",
+        "visionBody",
+        "career",
+        "contactEmail",
+        "linkedinUrl",
+        "xUrl",
+      ].map((field) => [field, text(rawProfile[field])]),
+    ),
+  };
   const featuredPhotos = references(rawProfile.featuredPhotos).flatMap((ref) =>
     gallery.filter((v) => v.id === ref),
   );
@@ -397,7 +398,8 @@ export async function loadCms(
     locations,
     categories,
     profile,
-    portrait: { ...portrait, alt: portraitAlt },
+    portrait: { ...portrait, alt: "RYOSUKE KONDOの人物写真" },
+    heroImage: media(rawProfile.heroImage),
     featuredPhotos,
     regionGroups,
     contacts: contactLinks(profile),
