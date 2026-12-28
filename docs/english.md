@@ -68,4 +68,4 @@ origin/developの495e33bを取り込み、PR #44〜#46・#48・#49・#51の全�
 
 ## 最新developでの再検証（2026-12-28）
 
-577de84（地図を含む）統合後、独立headless Chromeの1440・390・320pxで日英20ルート、計60画面をfixtureで確認した。全幅Homeとスクロールヘッダー、PCのContactボタンとSPフッター、地域別写真集・個別URL・関連記事リンク、本人画像と英語alt、未翻訳の地域ページ、言語切替・lang・hreflang・404に加え、6枚のページを越える拡大表示と左右ドラッグの同期を検証した。pnpmのfrozen-lockfile、57テスト、typecheck、lint、実CMS読取ビルド54ページも成功した。production snapshotは最新developと同じ内容を維持している。
+577de84（地図を含む）統合後、独立headless Chromeの1440・390・320pxで日英20ルート、計60画面をfixtureで確認した。全幅Homeとスクロールヘッダー、PCのContactボタンとSPフッター、地域別写真集・個別URL・関連記事リンク、本人画像と英語alt、未翻訳の地域ページ、言語切替・lang・hreflang・404に加え、6枚のページを越える拡大表示と左右ドラッグの同期を検証した。pnpmのfrozen-lockfile、58テスト、typecheck、lint、実CMS読取ビルド54ページも成功した。production snapshotは最新developと同じ内容を維持している。

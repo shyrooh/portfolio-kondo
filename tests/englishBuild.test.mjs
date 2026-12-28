@@ -143,6 +143,7 @@ test("static bilingual pages render translations, stubs, links, hreflang and loc
     }
     const mapPage = html("en/reports/index.html");
     assert.match(mapPage, /Report locations/);
+    assert.match(mapPage, /1 report</);
     assert.match(mapPage, /Confirmed English city/);
     assert.match(mapPage, /href="\/en\/reports\/ready\/"/);
     assert.doesNotMatch(

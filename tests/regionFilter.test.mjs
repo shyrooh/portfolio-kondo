@@ -352,3 +352,8 @@ test("English filters retain URL state and use English count and page labels", (
     null,
   );
 });
+
+test("English counts use the singular label for one photo", () => {
+  const ui = setup(6, "?country=別の国", 9, false, true);
+  assert.equal(ui.count.textContent, "1 photo");
+});

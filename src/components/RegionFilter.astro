@@ -9,7 +9,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
     <label>{en ? "Country" : "国"}<select data-country-select><option value="">{en ? "All countries" : "すべての国"}</option>{groups.map(group => <option value={group.country} selected={group.country === defaultCountry}>{group.country}</option>)}</select></label>
     <label>{en ? "City" : "地域"}<select data-region-select disabled={!defaultCountry}><option value="">{en ? "All cities" : "すべての地域"}</option>{groups.flatMap(group => group.regions.map(region => <option value={region} data-country={group.country} hidden={group.country !== defaultCountry} disabled={group.country !== defaultCountry}>{region}</option>))}</select></label>
   </div>
-  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{en ? `${count} ${label}` : `${count}件の${label}`}</p></div>
+  <div class="region-heading"><p class="meta" role="status" aria-live="polite" aria-atomic="true" data-region-count>{en ? `${count} ${count === 1 ? label.replace(/s$/, "") : label}` : `${count}件の${label}`}</p></div>
   <div class="empty-copy" data-region-empty hidden><p>{en ? `No ${label} are available for this location.` : `この地域の${label}は準備中です。`}</p><button class="reset-filter" type="button" data-reset>{en ? "Clear filters" : "絞り込みを解除"}</button></div>
   <slot />
   {pageSize > 0 && <nav class="pagination" aria-label={en ? "Photo pages" : "写真のページ"} data-pagination hidden><button type="button" data-previous aria-label={en ? "Previous page" : "前のページ"}>←</button><span data-pages></span><button type="button" data-next aria-label={en ? "Next page" : "次のページ"}>→</button></nav>}
@@ -48,7 +48,7 @@ const defaultCountry = groups.find(group => group.country === "ウクライナ")
         }
         this.dispatchEvent(new Event("region-filter-change"));
         empty.hidden = matches.length !== 0;
-        count.textContent = this.dataset.locale === "en" ? `${matches.length} ${this.dataset.label}` : `${matches.length}件の${this.dataset.label ?? "記録"}`;
+        count.textContent = this.dataset.locale === "en" ? `${matches.length} ${matches.length === 1 ? this.dataset.label?.replace(/s$/, "") : this.dataset.label}` : `${matches.length}件の${this.dataset.label ?? "記録"}`;
         url.searchParams.set("country", country.value);
         if (region.value) url.searchParams.set("region", region.value); else url.searchParams.delete("region");
         if (page > 1) url.searchParams.set("page", String(page)); else url.searchParams.delete("page");
