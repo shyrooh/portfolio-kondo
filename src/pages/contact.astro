@@ -2,8 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
-const { contacts } = await getCms();
+import { localeFromPath } from "../lib/i18n";
+const locale = localeFromPath(Astro.url.pathname);
+const { contacts } = await getCms(locale);
 ---
-<BaseLayout title="Contact"><div class="wrap"><PageHeading title="Contact" /><div class="contact-channels">{contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>)}</div></div></BaseLayout>
+<BaseLayout title="Contact"><div class="wrap"><PageHeading title="Contact" />{!contacts.length && <p class="empty-copy">{locale === "en" ? "Contact details are not available yet." : "連絡先は準備中です。"}</p>}<div class="contact-channels">{contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>)}</div></div></BaseLayout>
 
 <style>.contact-channels { max-width:800px; margin-inline:auto; } .contact-channel { display:flex; justify-content:space-between; align-items:center; min-height:88px; padding:24px 0; border-bottom:1px solid var(--line); font-size:24px; } @media(max-width:700px) { .contact-channel { font-size:20px; min-height:76px; } }</style>

@@ -10,16 +10,19 @@ export const getStaticPaths = (async () => {
   const { gallery, locations } = await getCms();
   return photoAlbums(gallery, locations).map(album => ({ params: { id: album.location.id }, props: { album } }));
 }) satisfies GetStaticPaths;
-interface Props { album: PhotoAlbum; }
+import { localeFromPath, localizedPath } from "../../lib/i18n";
+import TranslationNotice from "../../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+interface Props { album?: PhotoAlbum; }
 const { album } = Astro.props;
 ---
-<BaseLayout title={`${album.location.name} | Gallery`}>
+<BaseLayout title={album ? `${album.location.name} | Gallery` : "Translation unavailable"}>
   <article class="wrap">
     <header class="book-heading">
-      <NavigationLink href="/gallery/" label="Galleryへ戻る" back compact />
+      <NavigationLink href={localizedPath("/gallery/", locale)} label={locale === "en" ? "Back to Gallery" : "Galleryへ戻る"} back compact />
     </header>
-    <h1>{album.location.name}</h1>
-    <RegionFilter groups={[]} label="写真" count={album.photos.length} pageSize={6}><PhotoArchive photos={album.photos} /></RegionFilter>
+    <h1>{album?.location.name || "Translation unavailable"}</h1>
+    {album ? <RegionFilter groups={[]} label={locale === "en" ? "photos" : "写真"} count={album.photos.length} pageSize={6}><PhotoArchive photos={album.photos} /></RegionFilter> : <TranslationNotice />}
   </article>
 </BaseLayout>
 <style>

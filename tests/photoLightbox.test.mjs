@@ -35,7 +35,7 @@ function element(properties = {}) {
     ...properties,
   };
 }
-function setup(alt = "写真の説明", reducedMotion = true) {
+function setup(alt = "写真の説明", reducedMotion = true, english = false) {
   const expanded = element();
   const viewport = element({
     clientWidth: 400,
@@ -135,6 +135,7 @@ function setup(alt = "写真の説明", reducedMotion = true) {
     }),
   );
   const document = element({
+    documentElement: { lang: english ? "en" : "ja" },
     querySelector: (selector) =>
       selector === "region-filter" ? filter : dialog,
     querySelectorAll: (selector) => {
@@ -381,4 +382,12 @@ test("アニメーション完了で写真を確定し、途中で閉じた場�
   assert.equal(ui.dialog.open, false);
   assert.equal(ui.albumImages[6].button.focused, true);
   assert.equal(ui.track.style.transform, "");
+});
+
+test("English lightbox zoom controls keep English accessible names", () => {
+  const ui = setup("English photo", true, true);
+  assert.equal(
+    ui.image.button.attributes["aria-label"],
+    "Enlarge: English photo",
+  );
 });

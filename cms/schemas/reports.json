@@ -91,6 +91,67 @@
       "name": "記事写真の説明",
       "kind": "text",
       "required": false
+    },
+    {
+      "fieldId": "titleEn",
+      "name": "タイトル（英語）",
+      "kind": "text",
+      "description": null,
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
+    },
+    {
+      "fieldId": "contentEn",
+      "name": "内容（英語）",
+      "kind": "richEditorV2",
+      "description": null,
+      "required": false,
+      "richEditorV2Options": [
+        "headerOne",
+        "headerTwo",
+        "headerThree",
+        "headerFour",
+        "headerFive",
+        "paragraph",
+        "bold",
+        "italic",
+        "underline",
+        "strike",
+        "code",
+        "blockquote",
+        "codeBlock",
+        "listBullet",
+        "listOrdered",
+        "link",
+        "image",
+        "file",
+        "table",
+        "horizontalRule",
+        "textAlign",
+        "customClass",
+        "oembedly",
+        "color",
+        "size"
+      ],
+      "richEditorV2ColorList": [],
+      "richEditorV2HideColorPicker": false,
+      "richEditorV2FontSizeList": [],
+      "customClassList": []
+    },
+    {
+      "fieldId": "eyecatchAltEn",
+      "name": "記事写真の代替テキスト（英語）",
+      "kind": "text",
+      "required": false
+    },
+    {
+      "fieldId": "eyecatchCaptionEn",
+      "name": "記事写真の説明（英語）",
+      "kind": "text",
+      "required": false
     }
   ],
   "customFields": []
