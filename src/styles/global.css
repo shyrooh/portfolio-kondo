@@ -233,7 +233,6 @@ img {
   text-align: center;
 }
 .site-footer {
-  flex-wrap: wrap;
   padding-block: 100px 32px;
   display: flex;
   justify-content: space-between;

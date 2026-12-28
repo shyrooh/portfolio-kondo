@@ -1,8 +1,5 @@
----
-const en = Astro.url.pathname.startsWith("/en/");
----
-<dialog id="photo-lightbox" aria-label={en ? "Enlarged photograph" : "写真の拡大表示"}>
-  <button type="button" class="photo-close icon-button" aria-label={en ? "Close photograph" : "写真を閉じる"} autofocus>
+<dialog id="photo-lightbox" aria-label="写真の拡大表示">
+  <button type="button" class="photo-close icon-button" aria-label="写真を閉じる" autofocus>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
   </button>
   <div class="photo-viewport"><div class="photo-track">
@@ -11,14 +8,13 @@ const en = Astro.url.pathname.startsWith("/en/");
     <div class="photo-slide"><img data-neighbor="1" alt="" aria-hidden="true" draggable="false" /></div>
   </div></div>
   <div class="album-controls" hidden>
-    <button type="button" class="icon-button" data-step="-1" aria-label={en ? "Previous photo" : "前の写真"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+    <button type="button" class="icon-button" data-step="-1" aria-label="前の写真"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
     <p class="meta" role="status" aria-live="polite" aria-atomic="true"></p>
-    <button type="button" class="icon-button" data-step="1" aria-label={en ? "Next photo" : "次の写真"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="icon-button" data-step="1" aria-label="次の写真"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </div>
 </dialog>
 <script>
 document.addEventListener("astro:page-load", () => {
-  const en = document.documentElement.lang === "en";
   const dialog = document.querySelector<HTMLDialogElement>("#photo-lightbox");
   const expanded = dialog?.querySelector<HTMLImageElement>("[data-expanded]");
   if (!dialog || !expanded) return;
@@ -97,7 +93,7 @@ document.addEventListener("astro:page-load", () => {
     const button: HTMLElement = link || document.createElement("button");
     if (!link) button.setAttribute("type", "button");
     button.classList.add("photo-zoom");
-    button.setAttribute("aria-label", en ? (image.alt.trim() ? `Enlarge: ${image.alt}` : "Enlarge photograph") : (image.alt.trim() ? `${image.alt}を拡大表示` : "写真を拡大表示"));
+    button.setAttribute("aria-label", image.alt.trim() ? `${image.alt}を拡大表示` : "写真を拡大表示");
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-controls", "photo-lightbox");
     if (!link) {
