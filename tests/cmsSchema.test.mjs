@@ -103,17 +103,15 @@ test("サイト設定は本番定義と一致し、指定された固定情報�
   assert.deepEqual(
     desired.apiFields.map((field) => field.fieldId),
     [
+      "heroImage",
       "heroTitle",
       "heroIntroduction",
+      "featuredPhotos",
+      "contacts",
       "visionTitle",
       "visionBody",
-      "featuredPhotos",
-      "career",
-      "contactEmail",
-      "linkedinUrl",
-      "xUrl",
       "portrait",
-      "heroImage",
+      "career",
     ],
   );
   assert.equal(

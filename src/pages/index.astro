@@ -4,7 +4,7 @@ import ReportList from "../components/ReportList.astro";
 import GallerySlideshow from "../components/GallerySlideshow.astro";
 import NavigationLink from "../components/NavigationLink.astro";
 import { getCms } from "../lib/microcms";
-const { reports, profile, featuredPhotos, heroImage } = await getCms();
+const { reports, profile, featuredPhotos, heroImage, contacts } = await getCms();
 const imageReports = reports.filter(report => report.image);
 ---
 <BaseLayout revealHeader={Boolean(heroImage.url)}>
@@ -21,8 +21,11 @@ const imageReports = reports.filter(report => report.image);
 </section>
 <section class="section wrap" aria-labelledby="reports-heading"><h2 id="reports-heading">Reports</h2><div class="reports">{imageReports.length ? <ReportList reports={imageReports.slice(0,3)} /> : <p class="empty-copy">レポートは準備中です。</p>}</div><div class="section-bottom"><NavigationLink href="/reports/" label="View Reports" filled /></div></section>
 {featuredPhotos.length > 0 && <section class="section wrap" aria-labelledby="gallery-heading"><h2 id="gallery-heading">Gallery</h2><GallerySlideshow photos={featuredPhotos} /><div class="section-bottom"><NavigationLink href="/gallery/" label="View Gallery" filled /></div></section>}
+<section id="contact" class="section wrap" aria-labelledby="contact-heading"><h2 id="contact-heading">Contact</h2><div class="contact-channels">{contacts.length ? contacts.map(({label, href}) => <a class="contact-channel" href={href}><span>{label}</span><span aria-hidden="true">→</span></a>) : <p class="empty-copy">連絡先は準備中です。</p>}</div></section>
 </BaseLayout>
 <style>
+#contact { scroll-margin-top:112px; } .contact-channels { max-width:800px; margin-inline:auto; text-align:left; } .contact-channel { display:flex; justify-content:space-between; align-items:center; min-height:88px; padding:24px 0; border-bottom:1px solid var(--line); font-size:24px; }
+@media(max-width:700px) { #contact { scroll-margin-top:96px; } .contact-channel { font-size:20px; min-height:76px; } }
 .cover-photo img { height:auto; } .cover-content { padding-top:64px; display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center; overflow-wrap:anywhere; } .hero-identity { font-size:14px; letter-spacing:1.4px; } h1 { font-size:70px; line-height:1.3; letter-spacing:-3.5px; } h1, .intro { white-space:pre-line; } .intro { font-size:18px; line-height:1.8; } .reports { border-top:1px solid var(--line); }
 @media(max-width:700px) { .cover-content { padding-top:40px; gap:24px; } h1 { font-size:32px; letter-spacing:-1.6px; } .intro { font-size:14px; } .hero-identity { font-size:11px; } }
 </style>

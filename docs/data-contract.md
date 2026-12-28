@@ -72,7 +72,7 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 ページ名、ナビ、戻る操作、準備中案内などはテンプレートの固定UI文言です。CMSに登録された本文や紹介文とは区別します。共通ページ見出しはページ名のみとし、重複する副題・説明ラベルは付けません。記事見出し・メタ情報と404案内はそれぞれの役割を維持します。
 
-ヘッダーメニューの5遷移先（Vision・Reports・Gallery・About・Contact）には、本文末尾・共通フッター直前に「← Back to Home」を1つ配置します。追加CMS項目ではなく固定UIの `/` へのリンクで、閲覧履歴依存の戻る操作ではありません。PC・SPとReports/Galleryの0件表示も共通 `Page Return / Device` を参照し、通常・Hover・Focusは共通Text Linkから継承します。Home自身には置かず、記事詳細のBack to Reportsや404の既存復帰リンクは重複させません。これもキャンバス仕様であり、コード反映は未実施です。
+ヘッダーメニューの4ページ（Vision・Reports・Gallery・About）には、本文末尾・共通フッター直前に「← Back to Home」を1つ配置します。追加CMS項目ではなく固定UIの `/` へのリンクで、閲覧履歴依存の戻る操作ではありません。PC・SPとReports/Galleryの0件表示も共通 `Page Return / Device` を参照し、通常・Hover・Focusは共通Text Linkから継承します。Home自身には置かず、記事詳細のBack to Reportsや404の既存復帰リンクは重複させません。これもキャンバス仕様であり、コード反映は未実施です。
 
 ### Vision
 
@@ -90,7 +90,9 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 ### Contact
 
-- 案内文の表示枠はないためcontactNoteは設けない。連絡先は追加設計の `profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl` を使います。3項目のCMSフィールドは登録済みですが、実値は未提供ですが、取得とリンク表示は実装済みです。
+- Astroではトップページ最下部の `#contact` セクションに連絡先を表示し、独立ページは設けません。ヘッダー・フッター・SPメニューのContact導線は `/#contact` へ移動します。固定ヘッダーと重ならない余白を確保します。キャンバスへの移設反映は未実施です。
+
+- 案内文の表示枠はないためcontactNoteは設けません。連絡先は `settings.contacts` の繰り返しで管理し、各 `contactLink` の `label` と `value` を使用します。追加・削除・登録順をそのまま反映し、メールアドレスをmailtoへ変換し、URLはHTTPSのみ許可します。空の配列は全件削除として扱います。未設定時も空配列として扱います。旧3項目と互換処理は撤去済みです。
 - ユーザー依頼によりキャンバスにEmail・LinkedIn・Xの3行を配置しています。未設定という制作注記は画面から除き、リンク先がないことは非表示のcontextと本書で管理します。未設定状態はリンク・キーボード操作の対象にせず、仮アドレスや推測したアカウントを入れません。
 - 本番では確認済みの連絡先のみリンク化し、未入力の項目は省略します。全件未入力なら「連絡先は準備中です。」を表示します。Emailは`mailto:`、SNSは確認したHTTPSプロフィールURLを使います。依頼文・問い合わせフォーム・共通のBack to Home以外の別ページCTAは追加しません。
 
@@ -112,7 +114,7 @@ Galleryの各写真の下部右側に、その写真と同じCMS画像を本文�
 
 - Hero写真：`settings.heroImage`。写真説明・場所は表示しません。Heroの案内は `/vision/` への通常リンク。
 - Visionの見出し・本文：`profile.visionTitle` / `profile.visionBody`。見出しと段落以外の原則・専用画像・独立導入は設けない。正式原稿は未提供。
-- 略歴：`profile.career`（テキストエリア）。人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`。年表は設けない。公開連絡先：追加設計の`profile.contactEmail`・`profile.linkedinUrl`・`profile.xUrl`（実値未提供、CMSフィールド登録済み）。未確認の連絡先や実績を作らない。
+- 略歴：`profile.career`（テキストエリア）。人物写真は`profile.portrait`、代替テキストは`profile.portraitAlt`。年表は設けない。公開連絡先：`settings.contacts` の繰り返しで管理します。未確認の連絡先や実績を作らない。
 - 掲載媒体・支援企業のロゴ表示は現行仕様に含めない。ロゴ用APIやprofile内のロゴ項目は設けない。
 - Reportsの国・地域の候補とGalleryの写真集分類は公開済み`locations`を使います。トップには絞り込みを置きません。
 

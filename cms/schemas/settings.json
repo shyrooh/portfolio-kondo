@@ -4,72 +4,91 @@
   "type": "object",
   "apiFields": [
     {
+      "fieldId": "heroImage",
+      "name": "トップページ｜先頭の写真",
+      "kind": "media",
+      "required": false,
+      "description": "トップページ（/）の最上部に表示する写真です。登録済みの画像から1件選択してください。"
+    },
+    {
       "fieldId": "heroTitle",
-      "name": "Homeのメイン見出し",
+      "name": "トップページ｜メイン見出し",
       "kind": "textArea",
-      "required": false
+      "required": false,
+      "description": "トップページ（/）の先頭写真の下に表示する、大きな見出しです。改行も反映されます。"
     },
     {
       "fieldId": "heroIntroduction",
-      "name": "Homeの紹介文",
+      "name": "トップページ｜紹介文",
       "kind": "textArea",
-      "required": false
-    },
-    {
-      "fieldId": "visionTitle",
-      "name": "Visionの見出し",
-      "kind": "textArea",
-      "required": false
-    },
-    {
-      "fieldId": "visionBody",
-      "name": "Visionの本文",
-      "kind": "textArea",
-      "required": false
+      "required": false,
+      "description": "トップページ（/）のメイン見出しの下に表示する紹介文です。"
     },
     {
       "fieldId": "featuredPhotos",
-      "name": "トップ掲載写真",
+      "name": "トップページ｜Galleryの掲載写真",
       "kind": "relationList",
       "required": false,
-      "referencedApiEndpoint": "gallery"
+      "referencedApiEndpoint": "gallery",
+      "description": "トップページ（/）のGalleryに表示する写真を選びます。選択順で表示します。Galleryページ全体の写真一覧には影響しません。"
     },
     {
-      "fieldId": "career",
-      "name": "略歴",
+      "fieldId": "contacts",
+      "name": "トップページ｜Contactの連絡先",
+      "kind": "repeater",
+      "required": false,
+      "customFieldIds": ["contactLink"],
+      "description": "トップページ最下部のContact（/#contact）に表示します。表示名とメールアドレスまたはURLを入力し、追加・削除・並び替えができます。"
+    },
+    {
+      "fieldId": "visionTitle",
+      "name": "Visionページ｜本文の見出し",
       "kind": "textArea",
-      "required": false
+      "required": false,
+      "description": "Visionページ（/vision/）の「Vision」の下に表示する見出しです。"
     },
     {
-      "fieldId": "contactEmail",
-      "name": "公開メールアドレス",
-      "kind": "text",
-      "required": false
-    },
-    {
-      "fieldId": "linkedinUrl",
-      "name": "LinkedIn URL",
-      "kind": "text",
-      "required": false
-    },
-    {
-      "fieldId": "xUrl",
-      "name": "X URL",
-      "kind": "text",
-      "required": false
+      "fieldId": "visionBody",
+      "name": "Visionページ｜本文",
+      "kind": "textArea",
+      "required": false,
+      "description": "Visionページ（/vision/）の本文です。空行で段落を分けられます。"
     },
     {
       "fieldId": "portrait",
-      "name": "人物写真",
+      "name": "Aboutページ｜人物写真",
       "kind": "media",
-      "required": false
+      "required": false,
+      "description": "Aboutページ（/about/）の氏名と略歴の間に表示する人物写真です。"
     },
     {
-      "fieldId": "heroImage",
-      "name": "Home",
-      "kind": "media",
-      "required": false
+      "fieldId": "career",
+      "name": "Aboutページ｜略歴",
+      "kind": "textArea",
+      "required": false,
+      "description": "Aboutページ（/about/）の人物写真の下に表示する略歴です。"
     }
   ],
-  "customFields": []
+  "customFields": [
+    {
+      "fieldId": "contactLink",
+      "name": "連絡先",
+      "fields": [
+        {
+          "fieldId": "label",
+          "name": "表示名",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "fieldId": "value",
+          "name": "メールアドレスまたはURL",
+          "kind": "text",
+          "required": true,
+          "description": "メールアドレス、またはhttps://で始まるURLを入力してください。"
+        }
+      ],
+      "fieldOrderByColumn": [["label", "value"]]
+    }
+  ]
 }

@@ -193,22 +193,7 @@ test("本文は装飾と写真を保ち、スクリプト・属性・危険URL�
     /src=|href=/,
   );
 });
-test("連絡先のURLを検証し、複数国の地名をまとめる", () => {
-  assert.deepEqual(
-    contactLinks({
-      contactEmail: "writer@example.com",
-      xUrl: "https://x.com/writer",
-    }),
-    [
-      { label: "Email", href: "mailto:writer@example.com" },
-      { label: "X", href: "https://x.com/writer" },
-    ],
-  );
-  assert.throws(() => contactLinks({ xUrl: "javascript:alert(1)" }), /invalid/);
-  assert.throws(
-    () => contactLinks({ contactEmail: "writer@example.com?bcc=evil" }),
-    /invalid/,
-  );
+test("複数国の地名をまとめる", () => {
   assert.equal(
     locationLabel([
       location,
@@ -386,4 +371,64 @@ test("トップ画像はサイト設定の画像だけを使い、未設定な�
     loadCms(env, api({ settings: { heroImage: { ...image, width: 0 } } })),
     /invalid image dimensions/,
   );
+});
+
+test("連絡先はCMSの追加・並び替え・全件削除を反映し、旧値へ戻さない", async () => {
+  const contacts = [
+    {
+      fieldId: "contactLink",
+      label: "Instagram",
+      value: "https://www.instagram.com/writer/",
+    },
+    { fieldId: "contactLink", label: "取材依頼", value: "writer@example.com" },
+  ];
+  const data = await loadCms(
+    env,
+    api({ settings: { contacts, contactEmail: "old@example.com" } }),
+  );
+  assert.deepEqual(data.contacts, [
+    { label: "Instagram", href: "https://www.instagram.com/writer/" },
+    { label: "取材依頼", href: "mailto:writer@example.com" },
+  ]);
+  assert.deepEqual(
+    contactLinks({ contacts: [], contactEmail: "old@example.com" }),
+    [],
+  );
+  assert.deepEqual(contactLinks({}), []);
+  assert.deepEqual(contactLinks({ contacts: null }), []);
+  assert.deepEqual(
+    contactLinks({
+      contactEmail: "old@example.com",
+      xUrl: "https://x.com/old",
+    }),
+    [],
+  );
+});
+
+test("連絡先の不正な形式・未入力・危険なリンクを拒否する", () => {
+  for (const value of [
+    "javascript:alert(1)",
+    "http://example.com",
+    "https://user:pass@example.com",
+    "https://exam\nple.com",
+    "writer@example.com?bcc=evil",
+    "writer%0A@example.com",
+  ]) {
+    assert.throws(
+      () =>
+        contactLinks({
+          contacts: [{ fieldId: "contactLink", label: "連絡先", value }],
+        }),
+      /invalid/,
+    );
+  }
+  for (const contacts of [
+    {},
+    [null],
+    [{ fieldId: "other", label: "X", value: "https://x.com/" }],
+    [{ fieldId: "contactLink", label: " ", value: "https://x.com/" }],
+    [{ fieldId: "contactLink", label: "X", value: 123 }],
+  ]) {
+    assert.throws(() => contactLinks({ contacts }), /CMS:/);
+  }
 });
