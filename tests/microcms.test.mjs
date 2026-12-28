@@ -517,3 +517,26 @@ test("English photo order uses shared source dates and links only translated rep
     { id: "report", title: "Translated" },
   ]);
 });
+
+test("English related links retain the shared cover source when the report image has no English alt", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          titleEn: "Translated",
+          contentEn: "<p>English body without an image</p>",
+          eyecatch: image,
+        },
+      ],
+      gallery: [{ ...photo, photoAltEn: "English gallery description" }],
+    }),
+    "en",
+  );
+  assert.equal(data.reports[0].image, "");
+  assert.equal(data.reports[0].translated, true);
+  assert.deepEqual(data.gallery[0].relatedReports, [
+    { id: "report", title: "Translated" },
+  ]);
+});

@@ -364,6 +364,9 @@ export async function loadCms(
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
     );
+  const sourceImages = new Map(
+    rawReports.map((report) => [id(report.id), media(report.eyecatch).url]),
+  );
   const reportImages = new Map<string, Pick<Report, "id" | "title">[]>();
   for (const report of reports) {
     if (locale === "en" && !report.translated) continue;
@@ -372,7 +375,7 @@ export async function loadCms(
       const key = imageAssetKey(src);
       if (key) images.add(key);
     };
-    addImage(report.image);
+    addImage(sourceImages.get(report.id) ?? "");
     sanitizeHtml(report.content, {
       onOpenTag(tag, attributes) {
         if (tag === "img") addImage(attributes.src ?? "");
