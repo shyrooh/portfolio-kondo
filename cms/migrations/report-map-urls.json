@@ -1,0 +1,43 @@
+{
+  "status": "registered",
+  "maps": [
+    {
+      "period": "2025-08",
+      "label": "2025年8月",
+      "mapUrl": "https://www.google.com/maps/d/edit?mid=1HbjHdzVKvOiRPmZW6t2q56ydc4_Whw0&usp=sharing",
+      "reportIds": [
+        "note-n4d45df761627",
+        "note-n8e15e15af660",
+        "note-nc051247aea32",
+        "note-n98f6d764eb97",
+        "note-n8c8934067573"
+      ]
+    },
+    {
+      "period": "2025-11",
+      "label": "2025年11月",
+      "mapUrl": "https://www.google.com/maps/d/edit?mid=1KgQrzdZI2EO-H7Y9ATdUJxgaH09t2-Q&usp=sharing",
+      "reportIds": [
+        "note-n38eca97304cc",
+        "note-nac7992d5836f",
+        "note-ne03220d4a509",
+        "note-n4945a71b3f68",
+        "note-nf8dbd8d251fa",
+        "note-n13933bde95f5"
+      ]
+    },
+    {
+      "period": "2026-04",
+      "label": "2026年4〜5月",
+      "mapUrl": "https://www.google.com/maps/d/edit?mid=1DqH5hE-q5u2sxpzqVNi2ry83EEC-SY4&usp=sharing",
+      "reportIds": [
+        "note-n12a05746b068",
+        "note-nb1966396420d",
+        "note-n66bbb9ff3a49",
+        "kharkiv-night",
+        "saltivka",
+        "kharkiv-afternoon"
+      ]
+    }
+  ]
+}

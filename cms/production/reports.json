@@ -98,6 +98,17 @@
       "patternMatchValidation": null,
       "isUnique": false,
       "initialValue": null
+    },
+    {
+      "fieldId": "mapUrl",
+      "name": "取材地図（Google マイマップURL）",
+      "kind": "text",
+      "description": "Google マイマップの共有URLか埋め込みURLを貼り付けます。空欄なら記事詳細に地図を表示しません。",
+      "required": false,
+      "textSizeLimitValidation": null,
+      "patternMatchValidation": null,
+      "isUnique": false,
+      "initialValue": null
     }
   ],
   "customFields": []
