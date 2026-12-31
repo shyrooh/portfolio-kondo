@@ -20,6 +20,7 @@ const { report, previous, next } = Astro.props;
     {(!en || report.translated) && report.image && <figure><img src={report.image} alt={report.alt} width={report.width} height={report.height} />{report.caption && <figcaption class="meta">{report.caption}</figcaption>}</figure>}
     {en && !report.translated && <TranslationNotice />}
     <div class="article-body prose">{(!en || report.translated) && report.content ? <Fragment set:html={report.content} /> : (!en && <p>本文は準備中です。</p>)}</div>
+    {report.mapEmbedUrl && (!en || report.translated) && <section class="report-map" id="report-map" aria-labelledby="report-map-title"><h2 id="report-map-title">{en ? "Map of this reporting trip" : "今回の取材地の地図"}</h2><iframe src={report.mapEmbedUrl} title={en ? `Reporting locations for ${report.title}` : `${report.title}の取材地図`} referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>}
     {(previous || next) && <nav class="report-pagination" aria-label={en ? "Adjacent reports" : "前後の記事"}>
       {previous && <div class="previous-report"><NavigationLink href={localizedPath(`/reports/${previous.id}/`, locale)} label={en ? "Previous report" : "前の記事"} back /></div>}
       {next && <div class="next-report"><NavigationLink href={localizedPath(`/reports/${next.id}/`, locale)} label={en ? "Next report" : "次の記事"} /></div>}
@@ -28,6 +29,10 @@ const { report, previous, next } = Astro.props;
   </article>
 </BaseLayout>
 <style>
+  .report-map { margin-top:64px; scroll-margin-top:120px; }
+  .report-map h2 { margin-bottom:24px; font-size:28px; }
+  .report-map iframe { display:block; width:100%; height:600px; border:1px solid var(--line); background:var(--bg); }
+  @media(max-width:700px) { .report-map h2 { font-size:22px; } .report-map iframe { height:480px; } }
   .article-heading { margin: 40px auto 48px; }
   .article-heading h1, .article-heading > p { text-align:center; }
   h1 { font-size: clamp(30px, 4.5vw, 60px); line-height: 1.7; margin-block: 24px; }

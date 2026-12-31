@@ -8,6 +8,7 @@ import {
   formatTakenDate,
 } from "../src/lib/microcms.ts";
 const env = { SERVICE_ID: "test", CONTENTS_API_KEY: "test-secret" };
+const mapId = "1HbjHdzVKvOiRPmZW6t2q56ydc4_Whw0";
 const location = { id: "kyiv", name: "キーウ", country: "ウクライナ" };
 const image = {
   url: "https://images.microcms-assets.io/photo.jpg",
@@ -89,6 +90,53 @@ test("5 API・176写真の全件取得、参照解決、手動順序、JST日付
     { country: "ウクライナ", regions: ["キーウ"] },
   ]);
 });
+test("記事の任意マイマップURLを正規化し、未入力の記事は地図なしで取得する", async () => {
+  for (const path of ["edit", "viewer", "embed", "u/0/edit"]) {
+    const data = await loadCms(
+      env,
+      api({
+        reports: [
+          {
+            ...report,
+            mapUrl: `https://www.google.com/maps/d/${path}?mid=${mapId}&usp=sharing`,
+          },
+        ],
+      }),
+    );
+    assert.equal(
+      data.reports[0].mapEmbedUrl,
+      `https://www.google.com/maps/d/embed?mid=${mapId}`,
+    );
+  }
+  for (const mapUrl of [undefined, null, "", "  "]) {
+    const data = await loadCms(env, api({ reports: [{ ...report, mapUrl }] }));
+    assert.equal(data.reports[0].mapEmbedUrl, "");
+  }
+});
+
+test("記事の地図URLは外部サイト・通常地図・危険な値をiframeへ通さない", async () => {
+  for (const mapUrl of [
+    "javascript:alert(1)",
+    `http://www.google.com/maps/d/embed?mid=${mapId}`,
+    `https://www.google.com.evil.test/maps/d/embed?mid=${mapId}`,
+    `https://user@www.google.com/maps/d/embed?mid=${mapId}`,
+    `https://www.google.com:444/maps/d/embed?mid=${mapId}`,
+    "https://maps.app.goo.gl/abcdef",
+    "https://www.google.com/maps/embed?pb=abcdef",
+    "https://www.google.com/maps/d/embed?mid=%22%3E%3Cscript%3E",
+    "https://www.google.com/maps/d/edit",
+  ]) {
+    await assert.rejects(
+      loadCms(env, api({ reports: [{ ...report, mapUrl }] })),
+      /invalid Google My Maps URL/,
+    );
+  }
+  await assert.rejects(
+    loadCms(env, api({ reports: [{ ...report, mapUrl: 12 }] })),
+    /invalid text/,
+  );
+});
+
 test("空プロフィール・空リストは空状態、認証/応答不正は失敗させる", async () => {
   const empty = await loadCms(
     env,
@@ -647,5 +695,27 @@ test("current settings translate About and contact labels while retaining shared
       "en",
     ),
     /href="\/en\/#contact"/,
+  );
+});
+
+test("English reports keep the shared map URL without translating it", async () => {
+  const data = await loadCms(
+    env,
+    api({
+      reports: [
+        {
+          ...report,
+          titleEn: "Report",
+          contentEn: "<p>Body</p>",
+          mapUrl: `https://www.google.com/maps/d/viewer?mid=${mapId}`,
+        },
+      ],
+    }),
+    "en",
+  );
+  assert.equal(data.reports[0].translated, true);
+  assert.equal(
+    data.reports[0].mapEmbedUrl,
+    `https://www.google.com/maps/d/embed?mid=${mapId}`,
   );
 });

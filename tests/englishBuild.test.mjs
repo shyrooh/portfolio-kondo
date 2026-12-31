@@ -37,6 +37,7 @@ test("current bilingual routes retain Home Contact, consolidated About, sorting 
       location: [{ id: "place" }],
       eyecatch: image,
       eyecatchAltEn: "English image",
+      mapUrl: "https://www.google.com/maps/d/viewer?mid=test-map",
     };
     const values = {
       locations: [location],
@@ -124,13 +125,16 @@ test("current bilingual routes retain Home Contact, consolidated About, sorting 
     assert.match(html("about/index.html"), /日本語Vision本文/);
     const ready = html("en/reports/ready/index.html");
     assert.match(ready, /English body/);
+    assert.match(ready, /Map of this reporting trip/);
+    assert.match(ready, /maps\/d\/embed\?mid=test-map/);
+    assert.match(html("reports/ready/index.html"), /今回の取材地の地図/);
     assert.match(ready, /href="\/en\/#contact"/);
     assert.doesNotMatch(ready, /日本語本文|bad\(\)/);
     assert.match(ready, /hreflang="en"/);
     const missing = html("en/reports/missing/index.html");
     assert.match(missing, /not yet available in English/);
     assert.match(missing, /href="\/reports\/missing\/"/);
-    assert.doesNotMatch(missing, /hreflang=|日本語本文/);
+    assert.doesNotMatch(missing, /hreflang=|日本語本文|id="report-map"/);
     const reports = html("en/reports/index.html");
     assert.match(reports, /Newest first/);
     assert.match(reports, /Oldest first/);

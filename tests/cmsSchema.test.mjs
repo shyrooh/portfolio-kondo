@@ -142,6 +142,7 @@ test("all editable display text has optional English input, fixed identity and s
     for (const field of schema.apiFields.filter(
       (field) =>
         !field.fieldId.endsWith("En") &&
+        !(schema.endpoint === "reports" && field.fieldId === "mapUrl") &&
         ["text", "textArea", "richEditorV2"].includes(field.kind),
     )) {
       const translated = schema.apiFields.find(
@@ -153,6 +154,12 @@ test("all editable display text has optional English input, fixed identity and s
     }
   }
   assert.equal(count, 13);
+  const reports = schemas.find((schema) => schema.endpoint === "reports");
+  assert.equal(
+    reports.apiFields.find((field) => field.fieldId === "mapUrl").kind,
+    "text",
+  );
+  assert.ok(!reports.apiFields.some((field) => field.fieldId === "mapUrlEn"));
   const settings = schemas.find((schema) => schema.endpoint === "settings");
   assert.equal(
     settings.customFields[0].fields.find((field) => field.fieldId === "labelEn")

@@ -154,6 +154,13 @@
       "kind": "text",
       "required": false,
       "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
+    },
+    {
+      "fieldId": "mapUrl",
+      "name": "取材地図（Google マイマップURL）",
+      "kind": "text",
+      "description": "Google マイマップの共有URLか埋め込みURLを貼り付けます。空欄なら記事詳細に地図を表示しません。",
+      "required": false
     }
   ],
   "customFields": []
