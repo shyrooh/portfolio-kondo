@@ -82,7 +82,11 @@ test("Galleryは本番スキーマを維持し、掲載記事用の手動参照�
   );
   const desired = schemas.find((schema) => schema.endpoint === "gallery");
   assert.deepEqual(
-    diffSchema(desired, { ...before, name: desired.name, type: desired.type }),
+    diffSchema(desired, {
+      ...before,
+      name: desired.name,
+      type: desired.type,
+    }).filter((change) => !/^add apiFields\.\w+En$/.test(change)),
     [],
   );
 });
@@ -95,13 +99,27 @@ test("サイト設定は本番定義と一致し、指定された固定情報�
     ),
   );
   const desired = schemas.find((schema) => schema.endpoint === "settings");
+  const original = structuredClone(desired);
+  original.apiFields = original.apiFields.filter(
+    (field) => !field.fieldId.endsWith("En"),
+  );
+  original.customFields.forEach((field) => {
+    field.fields = field.fields.filter((input) => input.fieldId !== "labelEn");
+    field.fieldOrderByColumn = field.fieldOrderByColumn.map((row) =>
+      row.filter((id) => id !== "labelEn"),
+    );
+  });
   assert.equal(desired.name, "サイト設定");
   assert.deepEqual(
-    diffSchema(desired, { ...current, name: desired.name, type: desired.type }),
+    diffSchema(original, {
+      ...current,
+      name: desired.name,
+      type: desired.type,
+    }),
     [],
   );
   assert.deepEqual(
-    desired.apiFields.map((field) => field.fieldId),
+    original.apiFields.map((field) => field.fieldId),
     [
       "heroImage",
       "featuredPhotos",
@@ -115,5 +133,44 @@ test("サイト設定は本番定義と一致し、指定された固定情報�
   assert.equal(
     desired.apiFields.find((field) => field.fieldId === "heroImage").kind,
     "media",
+  );
+});
+
+test("all editable display text has optional English input, fixed identity and shared destinations stay unchanged", () => {
+  let count = 0;
+  for (const schema of schemas) {
+    for (const field of schema.apiFields.filter(
+      (field) =>
+        !field.fieldId.endsWith("En") &&
+        !(schema.endpoint === "reports" && field.fieldId === "mapUrl") &&
+        ["text", "textArea", "richEditorV2"].includes(field.kind),
+    )) {
+      const translated = schema.apiFields.find(
+        (input) => input.fieldId === field.fieldId + "En",
+      );
+      assert.equal(translated?.kind, field.kind);
+      assert.equal(translated.required, false);
+      count++;
+    }
+  }
+  assert.equal(count, 13);
+  const reports = schemas.find((schema) => schema.endpoint === "reports");
+  assert.equal(
+    reports.apiFields.find((field) => field.fieldId === "mapUrl").kind,
+    "text",
+  );
+  assert.ok(!reports.apiFields.some((field) => field.fieldId === "mapUrlEn"));
+  const settings = schemas.find((schema) => schema.endpoint === "settings");
+  assert.equal(
+    settings.customFields[0].fields.find((field) => field.fieldId === "labelEn")
+      .required,
+    false,
+  );
+  assert.ok(
+    !settings.apiFields.some((field) =>
+      ["nameEn", "roleEn", "portraitAltEn", "heroTitleEn"].includes(
+        field.fieldId,
+      ),
+    ),
   );
 });

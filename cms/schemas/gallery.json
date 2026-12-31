@@ -33,6 +33,27 @@
       "name": "写真の代替テキスト",
       "kind": "text",
       "required": true
+    },
+    {
+      "fieldId": "titleEn",
+      "name": "写真のキャプション見出し（英語）",
+      "kind": "text",
+      "required": false,
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
+    },
+    {
+      "fieldId": "photoAltEn",
+      "name": "写真の代替テキスト（英語）",
+      "kind": "text",
+      "required": false,
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
+    },
+    {
+      "fieldId": "takenDateEn",
+      "name": "撮影時期（英語）",
+      "kind": "text",
+      "required": false,
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
     }
   ],
   "customFields": []

@@ -7,20 +7,25 @@ export const getStaticPaths = (async () => {
   const { reports } = await getCms();
   return reports.map((report, index) => ({ params: { id: report.id }, props: { report, previous: reports[index + 1], next: reports[index - 1] } }));
 }) satisfies GetStaticPaths;
+import { localeFromPath, localizedPath } from "../../lib/i18n";
+import TranslationNotice from "../../components/TranslationNotice.astro";
+const locale = localeFromPath(Astro.url.pathname);
+const en = locale === "en";
 interface Props { report: Report; previous?: Report; next?: Report; }
 const { report, previous, next } = Astro.props;
 ---
-<BaseLayout title={report.title}>
+<BaseLayout title={report.title || "Translation unavailable"}>
   <article class="wrap">
-    <header class="article-heading"><NavigationLink href="/reports/" label="Back to Reports" back compact /><h1 class="serif">{report.title}</h1><p class="meta">{[report.category, locationLabel(report.locations)].filter(Boolean).join(" / ")} / <time datetime={report.publishedAt}>{report.date}</time></p></header>
-    {report.image && <figure><img src={report.image} alt={report.alt} width={report.width} height={report.height} />{report.caption && <figcaption class="meta">{report.caption}</figcaption>}</figure>}
-    <div class="article-body prose">{report.content ? <Fragment set:html={report.content} /> : <p>本文は準備中です。</p>}</div>
-    {report.mapEmbedUrl && <section class="report-map" id="report-map" aria-labelledby="report-map-title"><h2 id="report-map-title">今回の取材地の地図</h2><iframe src={report.mapEmbedUrl} title={`${report.title}の取材地図`} referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>}
-    {(previous || next) && <nav class="report-pagination" aria-label="前後の記事">
-      {previous && <div class="previous-report"><NavigationLink href={`/reports/${previous.id}/`} label="前の記事" back /></div>}
-      {next && <div class="next-report"><NavigationLink href={`/reports/${next.id}/`} label="次の記事" /></div>}
+    <header class="article-heading"><NavigationLink href={localizedPath("/reports/", locale)} label="Back to Reports" back compact /><h1 class="serif">{report.title || "Translation unavailable"}</h1><p class="meta">{[report.category, locationLabel(report.locations)].filter(Boolean).join(" / ")} / <time datetime={report.publishedAt}>{report.date}</time></p></header>
+    {(!en || report.translated) && report.image && <figure><img src={report.image} alt={report.alt} width={report.width} height={report.height} />{report.caption && <figcaption class="meta">{report.caption}</figcaption>}</figure>}
+    {en && !report.translated && <TranslationNotice />}
+    <div class="article-body prose">{(!en || report.translated) && report.content ? <Fragment set:html={report.content} /> : (!en && <p>本文は準備中です。</p>)}</div>
+    {report.mapEmbedUrl && (!en || report.translated) && <section class="report-map" id="report-map" aria-labelledby="report-map-title"><h2 id="report-map-title">{en ? "Map of this reporting trip" : "今回の取材地の地図"}</h2><iframe src={report.mapEmbedUrl} title={en ? `Reporting locations for ${report.title}` : `${report.title}の取材地図`} referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>}
+    {(previous || next) && <nav class="report-pagination" aria-label={en ? "Adjacent reports" : "前後の記事"}>
+      {previous && <div class="previous-report"><NavigationLink href={localizedPath(`/reports/${previous.id}/`, locale)} label={en ? "Previous report" : "前の記事"} back /></div>}
+      {next && <div class="next-report"><NavigationLink href={localizedPath(`/reports/${next.id}/`, locale)} label={en ? "Next report" : "次の記事"} /></div>}
     </nav>}
-    <nav class="next-links" aria-label="記事の関連ページ"><NavigationLink href="/reports/" label="Back to Reports" back compact /></nav>
+    <nav class="next-links" aria-label={en ? "Report navigation" : "記事の関連ページ"}><NavigationLink href={localizedPath("/reports/", locale)} label="Back to Reports" back compact /></nav>
   </article>
 </BaseLayout>
 <style>

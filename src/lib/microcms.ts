@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import sanitizeHtml from "sanitize-html";
 
 type RecordValue = Record<string, unknown>;
@@ -26,6 +27,7 @@ export type Report = {
   category: string;
   locations: Location[];
   content: string;
+  translated?: boolean;
   mapEmbedUrl: string;
 };
 const record = (value: unknown): RecordValue => {
@@ -115,7 +117,7 @@ const media = (value: unknown) => {
     height: dimension(item.height),
   };
 };
-export function sanitizeContent(html: string) {
+export function sanitizeContent(html: string, locale: Locale = "ja") {
   return sanitizeHtml(html, {
     allowedTags: [
       "h2",
@@ -163,6 +165,16 @@ export function sanitizeContent(html: string) {
     allowedSchemesByTag: { img: ["https"] },
     allowProtocolRelative: false,
     transformTags: {
+      a: (_tagName, attributes) => ({
+        tagName: "a",
+        attribs:
+          locale === "en" &&
+          /^\/(?:reports(?:[/?#]|$)|gallery(?:[/?#]|$)|about(?:[/?#]|$)|vision(?:[/?#]|$)|[?#]|$)/.test(
+            attributes.href ?? "",
+          )
+            ? { ...attributes, href: `/en${attributes.href}` }
+            : attributes,
+      }),
       h1: "h2",
       img: (_tagName, attributes) => ({
         tagName: "img",
@@ -174,11 +186,17 @@ export function sanitizeContent(html: string) {
       }),
       table: sanitizeHtml.simpleTransform("table", {
         tabindex: "0",
-        "aria-label": "表（横にスクロールできます）",
+        "aria-label":
+          locale === "en"
+            ? "Table (scroll horizontally)"
+            : "表（横にスクロールできます）",
       }),
       pre: sanitizeHtml.simpleTransform("pre", {
         tabindex: "0",
-        "aria-label": "コード（横にスクロールできます）",
+        "aria-label":
+          locale === "en"
+            ? "Code (scroll horizontally)"
+            : "コード（横にスクロールできます）",
       }),
     },
   });
@@ -223,31 +241,39 @@ export const locationLabel = (locations: Location[]) =>
           .join(" / ")}`,
     )
     .join(" / ");
-export function contactLinks(profile: RecordValue) {
+export function contactLinks(profile: RecordValue, locale: Locale = "ja") {
   const contacts = array(profile.contacts ?? []);
   return contacts.map((value) => {
     const item = record(value);
     if (item.fieldId !== "contactLink")
       throw new Error("CMS: invalid contact type");
-    const label = text(item.label, true).trim();
+    const originalLabel = text(item.label, true).trim();
+    const englishLabel = text(item.labelEn).trim();
     const destination = text(item.value, true).trim();
     if (
       /^[^\s<>@?&#:%/\\]+@[^\s<>@?&#:%/\\]+\.[^\s<>@?&#:%/\\]+$/.test(
         destination,
       )
     )
-      return { label, href: `mailto:${destination}` };
+      return {
+        label: locale === "en" ? englishLabel || "Email" : originalLabel,
+        href: `mailto:${destination}`,
+      };
     if (/[\s<>]/.test(destination) || !URL.canParse(destination))
       throw new Error("CMS: invalid contact destination");
     const url = new URL(destination);
     if (url.protocol !== "https:" || url.username || url.password)
       throw new Error("CMS: invalid contact destination");
-    return { label, href: url.href };
+    return {
+      label: locale === "en" ? englishLabel || "Website" : originalLabel,
+      href: url.href,
+    };
   });
 }
 export async function loadCms(
   env: Record<string, string | undefined> = process.env,
   request: typeof fetch = fetch,
+  locale: Locale = "ja",
 ) {
   const service = env.MICROCMS_SERVICE_DOMAIN ?? env.SERVICE_ID;
   const key = env.MICROCMS_API_KEY ?? env.CONTENTS_API_KEY;
@@ -264,7 +290,7 @@ export async function loadCms(
         signal: AbortSignal.timeout(30000),
       },
     );
-    // Unpublished site settings have no public object yet.
+    // An uncreated/unpublished profile has no public object yet.
     if (endpoint === "settings" && response.status === 404) return {};
     if (!response.ok)
       throw new Error(`CMS ${endpoint}: HTTP ${response.status}`);
@@ -307,13 +333,22 @@ export async function loadCms(
       list("categories"),
       get("settings", "?depth=0"),
     ]);
-  const locations = rawLocations.map((v) => ({
-    id: id(v.id),
-    name: text(v.name, true),
-    country: text(v.country, true),
-  }));
+  const localized = (v: RecordValue, field: string, required = false) => {
+    const value = text(
+      v[locale === "en" ? `${field}En` : field],
+      locale === "ja" && required,
+    );
+    return locale === "en" && !value.trim() ? "" : value;
+  };
+  const locations = rawLocations
+    .map((v) => ({
+      id: id(v.id),
+      name: localized(v, "name", true),
+      country: localized(v, "country", true),
+    }))
+    .filter((v) => v.name && v.country);
   const categories = new Map(
-    rawCategories.map((v) => [id(v.id), text(v.name, true)]),
+    rawCategories.map((v) => [id(v.id), localized(v, "name", true)]),
   );
   const resolveLocations = (value: unknown) =>
     references(value).flatMap((ref) => locations.filter((v) => v.id === ref));
@@ -323,11 +358,13 @@ export async function loadCms(
       if (!Number.isFinite(Date.parse(publishedAt)))
         throw new Error("CMS reports: invalid publication date");
       const image = media(v.eyecatch);
+      const title = localized(v, "title", true);
+      const content = sanitizeContent(localized(v, "content"), locale);
       return {
         id: id(v.id),
-        title: text(v.title, true),
+        title,
         publishedAt,
-        date: new Intl.DateTimeFormat("ja-JP", {
+        date: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ja-JP", {
           timeZone: "Asia/Tokyo",
           year: "numeric",
           month: "2-digit",
@@ -335,16 +372,26 @@ export async function loadCms(
         })
           .format(new Date(publishedAt))
           .replaceAll("/", "."),
-        image: image.url,
+        image:
+          locale === "en" && !localized(v, "eyecatchAlt").trim()
+            ? ""
+            : image.url,
         width: image.width,
         height: image.height,
-        alt: text(v.eyecatchAlt),
-        caption: text(v.eyecatchCaption),
+        alt: localized(v, "eyecatchAlt"),
+        caption: localized(v, "eyecatchCaption"),
         category: v.category
           ? (categories.get(id(record(v.category).id)) ?? "")
           : "",
         locations: resolveLocations(v.location),
-        content: sanitizeContent(text(v.content)),
+        content,
+        translated: !!(
+          title.trim() &&
+          content
+            .replace(/<[^>]*>/g, "")
+            .replace(/&(?:nbsp|#160|#xa0);/gi, " ")
+            .trim()
+        ),
         mapEmbedUrl: myMapEmbedUrl(text(v.mapUrl)),
       };
     })
@@ -353,14 +400,18 @@ export async function loadCms(
         Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
         a.id.localeCompare(b.id),
     );
+  const sourceImages = new Map(
+    rawReports.map((report) => [id(report.id), media(report.eyecatch).url]),
+  );
   const reportImages = new Map<string, Pick<Report, "id" | "title">[]>();
   for (const report of reports) {
+    if (locale === "en" && !report.translated) continue;
     const images = new Set<string>();
     const addImage = (src: string) => {
       const key = imageAssetKey(src);
       if (key) images.add(key);
     };
-    addImage(report.image);
+    addImage(sourceImages.get(report.id) ?? "");
     sanitizeHtml(report.content, {
       onOpenTag(tag, attributes) {
         if (tag === "img") addImage(attributes.src ?? "");
@@ -373,24 +424,27 @@ export async function loadCms(
     }
   }
   const gallery: Photo[] = rawGallery
+    .toSorted((a, b) =>
+      takenDateOrder(text(b.takenDate)).localeCompare(
+        takenDateOrder(text(a.takenDate)),
+      ),
+    )
     .map((v) => {
       const image = media(v.photo);
       if (!image.url) throw new Error("CMS gallery: missing photo");
       return {
         id: id(v.id),
-        title: text(v.title),
+        title: localized(v, "title"),
         photo: image.url,
-        photoAlt: text(v.photoAlt, true),
+        photoAlt: localized(v, "photoAlt", true),
         width: image.width,
         height: image.height,
-        takenDate: text(v.takenDate),
+        takenDate: localized(v, "takenDate"),
         locations: resolveLocations(v.location),
         relatedReports: reportImages.get(imageAssetKey(image.url)) ?? [],
       };
     })
-    .sort((a, b) =>
-      takenDateOrder(b.takenDate).localeCompare(takenDateOrder(a.takenDate)),
-    );
+    .filter((v) => locale === "ja" || v.photoAlt.trim());
   const portrait = media(rawProfile.portrait);
   const profile: Record<string, string> = {
     name: "RYOSUKE KONDO",
@@ -398,7 +452,7 @@ export async function loadCms(
     ...Object.fromEntries(
       ["visionTitle", "visionBody", "career"].map((field) => [
         field,
-        text(rawProfile[field]),
+        localized(rawProfile, field),
       ]),
     ),
   };
@@ -421,13 +475,21 @@ export async function loadCms(
     locations,
     categories,
     profile,
-    portrait: { ...portrait, alt: "RYOSUKE KONDOの人物写真" },
+    portrait: {
+      ...portrait,
+      alt:
+        locale === "en"
+          ? "Portrait of RYOSUKE KONDO"
+          : "RYOSUKE KONDOの人物写真",
+    },
     heroImage: media(rawProfile.heroImage),
     featuredPhotos,
     regionGroups,
-    contacts: contactLinks(rawProfile),
+    contacts: contactLinks(rawProfile, locale),
   };
 }
-let cms: ReturnType<typeof loadCms> | undefined;
-export const getCms = () =>
-  import.meta.env.DEV ? loadCms() : (cms ??= loadCms());
+const cms: Partial<Record<Locale, ReturnType<typeof loadCms>>> = {};
+export const getCms = (locale: Locale = "ja") =>
+  import.meta.env.DEV
+    ? loadCms(process.env, fetch, locale)
+    : (cms[locale] ??= loadCms(process.env, fetch, locale));
