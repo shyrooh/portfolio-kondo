@@ -33,17 +33,10 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === hr
 </div></header>
 <dialog id="mobile-menu"><div class="wrap menu-header"><a class="identity" href={localizedPath("/", locale)}>{siteName}</a><button class="icon-button menu-close" aria-label={en ? "Close menu" : "メニューを閉じる"} type="button">×</button></div><nav class="wrap" aria-label={en ? "Mobile navigation" : "モバイルナビゲーション"}>{navigation.map(([label, href]) => <a href={href} aria-current={isCurrent(href!) ? "page" : undefined}>{label}</a>)}</nav></dialog>
 <main id="main"><slot />{navigation.some(([, href]) => isCurrent(href!)) && <nav class="wrap page-return" aria-label={en ? "Back to Home" : "ホームへ戻る"}><NavigationLink href={localizedPath("/", locale)} label="Back to Home" back /></nav>}</main>
-<footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><a data-language-switch href={localizedPath(Astro.url.pathname, en ? "ja" : "en")} lang={en ? "ja" : "en"}>{en ? "日本語" : "English"}</a><nav aria-label={en ? "Footer navigation" : "フッターナビゲーション"}>{navigation.map(([label, href]) => <a href={href}>{label}</a>)}</nav></footer>
+<footer class="site-footer wrap"><span>© {new Date().getFullYear()} {siteName}</span><nav aria-label={en ? "Footer navigation" : "フッターナビゲーション"}>{navigation.map(([label, href]) => <a href={href}>{label}</a>)}</nav></footer>
 <PhotoLightbox />
 <script>
-import { localizedPath } from "../lib/i18n";
 document.addEventListener("astro:page-load", () => {
-const languageSwitch = document.querySelector<HTMLAnchorElement>("[data-language-switch]");
-const updateLanguageSwitch = () => {
-  if (languageSwitch) languageSwitch.href = localizedPath(window.location.pathname, document.documentElement.lang === "en" ? "ja" : "en") + window.location.search + window.location.hash;
-};
-updateLanguageSwitch();
-for (const event of ["click", "focus", "pointerdown"]) languageSwitch?.addEventListener(event, updateLanguageSwitch);
 const menu = document.querySelector<HTMLDialogElement>("#mobile-menu");
 const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
 toggle?.addEventListener("click", () => { menu?.showModal(); toggle.setAttribute("aria-expanded", "true"); });

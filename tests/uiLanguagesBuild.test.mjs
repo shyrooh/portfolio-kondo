@@ -155,14 +155,8 @@ test("Japanese pages remain Japanese while English routes localize only the inte
           : /お探しのページは見つかりませんでした/,
       );
     }
-    assert.match(
-      html("reports/report-a/index.html"),
-      /data-language-switch href="\/en\/reports\/report-a\/"/,
-    );
-    assert.match(
-      html("en/reports/report-a/index.html"),
-      /data-language-switch href="\/reports\/report-a\/"/,
-    );
+    assert.doesNotMatch(html("index.html"), /data-language-switch/);
+    assert.doesNotMatch(html("en/index.html"), /data-language-switch/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
