@@ -41,6 +41,7 @@ function setup(
   itemCount = 9,
   narrow = false,
   sortable = false,
+  english = false,
 ) {
   const media = {
     matches: narrow,
@@ -125,7 +126,11 @@ function setup(
   };
   let Component;
   class Element extends EventTarget {
-    dataset = { pageSize: String(pageSize), label: "photos" };
+    dataset = {
+      pageSize: String(pageSize),
+      label: english ? "photos" : "写真",
+      locale: english ? "en" : "ja",
+    };
     querySelector(selector) {
       return selectors[selector];
     }
@@ -177,24 +182,24 @@ function setup(
 test("国に連動する地域、国をまたぐ同名地域、0件、解除を扱う", () => {
   const ui = setup();
   assert.equal(ui.controls.hidden, false);
-  assert.equal(ui.count.textContent, "8 photos");
+  assert.equal(ui.count.textContent, "8件の写真");
   ui.region.value = "ハルキウ";
   ui.region.change();
-  assert.equal(ui.count.textContent, "7 photos");
+  assert.equal(ui.count.textContent, "7件の写真");
   assert.equal(ui.items[8].hidden, true);
   ui.region.value = "リヴィウ";
   ui.region.change();
-  assert.equal(ui.count.textContent, "0 photos");
+  assert.equal(ui.count.textContent, "0件の写真");
   assert.equal(ui.empty.hidden, false);
   ui.country.value = "別の国";
   ui.country.change();
   assert.equal(ui.region.value, "");
   assert.equal(ui.region.options[1].disabled, true);
   assert.equal(ui.region.options[4].disabled, false);
-  assert.equal(ui.count.textContent, "1 photo");
+  assert.equal(ui.count.textContent, "1件の写真");
   ui.reset.click();
   assert.equal(ui.region.disabled, true);
-  assert.equal(ui.count.textContent, "9 photos");
+  assert.equal(ui.count.textContent, "9件の写真");
   assert.equal(ui.empty.hidden, true);
   assert.equal(
     ui.items.some((item) => item.hidden),
@@ -269,7 +274,7 @@ test("全件解除したURLを再読込しても全件を保ち、Astroの履歴
   );
   const restored = setup(6, new URL(ui.browser.location.href).search);
   assert.equal(restored.country.value, "");
-  assert.equal(restored.count.textContent, "9 photos");
+  assert.equal(restored.count.textContent, "9件の写真");
   assert.deepEqual(ui.browser.history.state, {
     index: 3,
     scrollX: 0,
@@ -355,4 +360,28 @@ test("report sorting uses publication dates and preserves region filtering", () 
   ui.region.change();
   assert.equal(ui.items.filter((item) => !item.hidden).length, 1);
   assert.equal(ui.items[7].hidden, false);
+});
+
+test("English filters retain URL state and use English count and page labels", () => {
+  const ui = setup(
+    6,
+    "?country=ウクライナ&region=ハルキウ&page=2",
+    9,
+    false,
+    false,
+    true,
+  );
+  assert.equal(ui.count.textContent, "7 photos");
+  assert.equal(ui.pages.children[1].attributes["aria-label"], "Page 2");
+  ui.reset.click();
+  assert.equal(ui.count.textContent, "9 photos");
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
+});
+
+test("English counts use the singular label for one photo", () => {
+  const ui = setup(6, "?country=別の国", 9, false, false, true);
+  assert.equal(ui.count.textContent, "1 photo");
 });

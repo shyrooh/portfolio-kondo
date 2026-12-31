@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import sanitizeHtml from "sanitize-html";
 
 type RecordValue = Record<string, unknown>;
@@ -115,7 +116,7 @@ const media = (value: unknown) => {
     height: dimension(item.height),
   };
 };
-export function sanitizeContent(html: string) {
+export function sanitizeContent(html: string, locale: Locale = "ja") {
   return sanitizeHtml(html, {
     allowedTags: [
       "h2",
@@ -163,6 +164,16 @@ export function sanitizeContent(html: string) {
     allowedSchemesByTag: { img: ["https"] },
     allowProtocolRelative: false,
     transformTags: {
+      a: (_tagName, attributes) => ({
+        tagName: "a",
+        attribs:
+          locale === "en" &&
+          /^\/(?:reports(?:[/?#]|$)|gallery(?:[/?#]|$)|about(?:[/?#]|$)|vision(?:[/?#]|$)|[?#]|$)/.test(
+            attributes.href ?? "",
+          )
+            ? { ...attributes, href: `/en${attributes.href}` }
+            : attributes,
+      }),
       h1: "h2",
       img: (_tagName, attributes) => ({
         tagName: "img",
@@ -174,11 +185,17 @@ export function sanitizeContent(html: string) {
       }),
       table: sanitizeHtml.simpleTransform("table", {
         tabindex: "0",
-        "aria-label": "Table (scroll horizontally)",
+        "aria-label":
+          locale === "en"
+            ? "Table (scroll horizontally)"
+            : "表（横にスクロールできます）",
       }),
       pre: sanitizeHtml.simpleTransform("pre", {
         tabindex: "0",
-        "aria-label": "Code (scroll horizontally)",
+        "aria-label":
+          locale === "en"
+            ? "Code (scroll horizontally)"
+            : "コード（横にスクロールできます）",
       }),
     },
   });
@@ -421,7 +438,7 @@ export async function loadCms(
     locations,
     categories,
     profile,
-    portrait: { ...portrait, alt: "Portrait of RYOSUKE KONDO" },
+    portrait: { ...portrait, alt: "RYOSUKE KONDOの人物写真" },
     heroImage: media(rawProfile.heroImage),
     featuredPhotos,
     regionGroups,

@@ -35,7 +35,7 @@ function element(properties = {}) {
     ...properties,
   };
 }
-function setup(alt = "写真の説明", reducedMotion = true) {
+function setup(alt = "写真の説明", reducedMotion = true, english = false) {
   const expanded = element();
   const viewport = element({
     clientWidth: 400,
@@ -135,6 +135,7 @@ function setup(alt = "写真の説明", reducedMotion = true) {
     }),
   );
   const document = element({
+    documentElement: { lang: english ? "en" : "ja" },
     querySelector: (selector) =>
       selector === "region-filter" ? filter : dialog,
     querySelectorAll: (selector) => {
@@ -191,10 +192,7 @@ test("写真をボタンで開き、画像クリックでは閉じず、背景�
   const { image, expanded, close, dialog } = setup();
   const button = image.button;
   assert.equal(button.child, image);
-  assert.equal(
-    button.attributes["aria-label"],
-    "Enlarge photograph: 写真の説明",
-  );
+  assert.equal(button.attributes["aria-label"], "写真の説明を拡大表示");
   assert.equal(button.attributes["aria-haspopup"], "dialog");
   button.listeners.click({ preventDefault() {} });
   assert.equal(dialog.open, true);
@@ -217,10 +215,7 @@ test("写真をボタンで開き、画像クリックでは閉じず、背景�
 test("記事写真の既存リンクでも開け、修飾キー付きリンク操作と既存ボタンは維持する", () => {
   const { link, linkedImage, buttonImage, expanded, dialog } = setup();
   assert.equal(buttonImage.button, undefined);
-  assert.equal(
-    link.attributes["aria-label"],
-    "Enlarge photograph: リンク付き写真",
-  );
+  assert.equal(link.attributes["aria-label"], "リンク付き写真を拡大表示");
   link.listeners.click({ metaKey: true });
   assert.equal(dialog.open, undefined);
   let prevented = false;
@@ -236,7 +231,7 @@ test("記事写真の既存リンクでも開け、修飾キー付きリンク�
 
 test("代替テキストがない写真にも拡大操作の名前を付ける", () => {
   const { image } = setup("");
-  assert.equal(image.button.attributes["aria-label"], "Enlarge photograph");
+  assert.equal(image.button.attributes["aria-label"], "写真を拡大表示");
 });
 
 test("共通拡大表示で地域全件を巡り、端で停止し元の写真に戻る", () => {
@@ -387,4 +382,12 @@ test("アニメーション完了で写真を確定し、途中で閉じた場�
   assert.equal(ui.dialog.open, false);
   assert.equal(ui.albumImages[6].button.focused, true);
   assert.equal(ui.track.style.transform, "");
+});
+
+test("English lightbox zoom controls keep English accessible names", () => {
+  const ui = setup("English photo", true, true);
+  assert.equal(
+    ui.image.button.attributes["aria-label"],
+    "Enlarge: English photo",
+  );
 });

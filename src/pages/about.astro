@@ -2,9 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { getCms } from "../lib/microcms";
+import { localeFromPath } from "../lib/i18n";
+const locale = localeFromPath(Astro.url.pathname);
 const { profile, portrait } = await getCms();
 ---
-<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby="name"><div class="profile-identity"><h2 id="name">{profile.name}</h2><p class="meta">{profile.role}</p></div>{portrait.url && <img class="portrait" src={portrait.url} alt={portrait.alt} width={portrait.width} height={portrait.height} />}<p class="career">{profile.career}</p></section><section class="vision-copy prose"><h2>{profile.visionTitle}</h2>{profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</section></div></BaseLayout>
+<BaseLayout title="About"><div class="wrap"><PageHeading title="About" /><section class="profile" aria-labelledby="name"><div class="profile-identity"><h2 id="name">{profile.name}</h2><p class="meta">{profile.role}</p></div>{portrait.url && <img class="portrait" src={portrait.url} alt={locale === "en" ? "Portrait of RYOSUKE KONDO" : portrait.alt} lang={locale} width={portrait.width} height={portrait.height} />}<p class="career" lang="ja">{profile.career}</p></section><section class="vision-copy prose" lang="ja"><h2>{profile.visionTitle}</h2>{profile.visionBody.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</section></div></BaseLayout>
 <style>
 .profile-identity { display:flex; flex-direction:column; gap:8px; } .portrait { display:block; width:100%; max-width:400px; height:auto; } .career { white-space:pre-line; } .profile { padding-top:40px; display:flex; flex-direction:column; align-items:center; gap:32px; text-align:center; } h2 { font-family:"Playfair Display",serif; font-size:32px; line-height:1.4; letter-spacing:-.6px; } .profile>p:last-child { max-width:640px; font-size:16px; } @media(max-width:700px) { h2 { font-size:24px; letter-spacing:-.3px; } }
 .vision-copy { margin-top:64px; } .vision-copy :is(h2,p) { white-space:pre-line; } .vision-copy h2 { text-align:center; margin-top:0; margin-bottom:40px; font-size:36px; letter-spacing:normal; } @media(max-width:700px) { .vision-copy { margin-top:48px; } .vision-copy h2 { font-size:24px; } }
