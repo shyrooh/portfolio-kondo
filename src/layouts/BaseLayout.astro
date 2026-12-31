@@ -7,7 +7,7 @@ import { getCms } from "../lib/microcms";
 const { profile } = await getCms();
 const siteName = profile.name || "RYOSUKE KONDO";
 interface Props { title?: string; description?: string; }
-const { title, description = "Reports and photographs by RYOSUKE KONDO." } = Astro.props;
+const { title, description = "RYOSUKE KONDO. Reports on the war in Ukraine and everyday life during wartime." } = Astro.props;
 const navigation = [["Reports", "/reports/"], ["Gallery", "/gallery/"], ["About", "/about/"], ["Contact", "/#contact"]];
 const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, "") === href.replace(/\/$/, "");
 ---
