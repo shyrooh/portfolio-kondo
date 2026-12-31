@@ -22,7 +22,7 @@ APIの接続先は`profile`から`settings`へ変更します。以下の`profil
 
 トップも共通ヘッダーを最初から表示し、スクロール中はstickyで画面上端に追従する。スクロールによる出現・非表示の切り替えは行わない。
 
-トップの見出し・紹介文は廃止し、`heroTitle`・`heroIntroduction`をCMS項目と取得処理から削除します。削除前の原稿は `cms/migrations/removed-home-copy-2026-12-28.json` に退避します。読み上げ用の主見出しは固定の氏名を使用します。
+トップの見出し・紹介文は廃止し、`heroTitle`・`heroIntroduction`をCMS項目と取得処理から削除します。削除前の原稿はGit履歴から確認できます。読み上げ用の主見出しは固定の氏名を使用します。
 
 ## 記事一覧・記事詳細
 
