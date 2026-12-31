@@ -156,6 +156,24 @@ test("contact reordering and destination edits preserve corrected labels; a chan
     }).length,
     0,
   );
+  assert.equal(
+    planTranslation("settings", before, {
+      contacts: before.contacts.map((row, index) => ({
+        ...row,
+        value: before.contacts[1 - index].value,
+      })),
+    }).length,
+    0,
+  );
+  assert.equal(
+    planTranslation("settings", before, {
+      contacts: before.contacts.map((row, index) => ({
+        ...row,
+        label: before.contacts[1 - index].label,
+      })),
+    }).length,
+    2,
+  );
   const after = {
     contacts: [
       { ...before.contacts[1], label: "公式サイト" },

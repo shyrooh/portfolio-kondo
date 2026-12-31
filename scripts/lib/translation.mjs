@@ -44,6 +44,13 @@ export function planTranslation(api, before, after, initial = false) {
   for (const field of translationFields[api]) add(field, before, after);
   if (api === "settings") {
     const previous = rows(before?.contacts);
+    const labels = (contacts) => contacts.map((row) => text(row.label));
+    if (
+      !initial &&
+      JSON.stringify(labels(previous)) ===
+        JSON.stringify(labels(rows(after.contacts)))
+    )
+      return jobs;
     rows(after.contacts).forEach((row, index) => {
       // Reordering or changing a destination alone must not retranslate a label.
       const sameDestination = previous.filter(
