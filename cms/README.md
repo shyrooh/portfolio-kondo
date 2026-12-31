@@ -103,6 +103,6 @@ settingsへ繰り返しフィールドcontactsを追加しました。カスタ�
 
 ## 2026-12-28: トップの見出し・紹介文を廃止
 
-`settings.heroTitle`・`heroIntroduction`を本番のAPIスキーマから削除しました。削除前の公開原稿は [退避ファイル](migrations/removed-home-copy-2026-12-28.json) に保存し、サイトの取得処理・ローカル定義からも除去しています。Aboutで使う`visionTitle`・`visionBody`などは保持しています。MCPで再取得し、スキーマ変更は指定2項目の削除だけで、ほかの公開コンテンツも一致することを確認しました。
+`settings.heroTitle`・`heroIntroduction`を本番のAPIスキーマから削除しました。削除前の公開原稿はGit履歴に残し、サイトの取得処理・ローカル定義からも除去しています。Aboutで使う`visionTitle`・`visionBody`などは保持しています。MCPで再取得し、スキーマ変更は指定2項目の削除だけで、ほかの公開コンテンツも一致することを確認しました。
 
 `production/settings.json`は本番から再取得しました。最新developの連絡先管理を取り込み、全5 APIのスキーマが一致することを確認します。

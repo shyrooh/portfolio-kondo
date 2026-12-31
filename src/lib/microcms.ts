@@ -26,6 +26,7 @@ export type Report = {
   category: string;
   locations: Location[];
   content: string;
+  mapEmbedUrl: string;
 };
 const record = (value: unknown): RecordValue => {
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -38,6 +39,30 @@ const text = (value: unknown, required = false): string => {
     throw new Error("CMS: invalid text field");
   return value;
 };
+function myMapEmbedUrl(value: string): string {
+  if (!value.trim()) return "";
+  const invalid = () => new Error("CMS reports: invalid Google My Maps URL");
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw invalid();
+  }
+  const id = url.searchParams.get("mid");
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "www.google.com" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !/^\/maps\/d\/(?:u\/\d+\/)?(?:edit|viewer|embed)\/?$/.test(url.pathname) ||
+    !id ||
+    !/^[a-zA-Z0-9_-]{5,200}$/.test(id)
+  )
+    throw invalid();
+  return `https://www.google.com/maps/d/embed?mid=${id}`;
+}
+
 const id = (value: unknown) => {
   const result = text(value, true);
   if (!/^[a-zA-Z0-9_-]+$/.test(result))
@@ -320,6 +345,7 @@ export async function loadCms(
           : "",
         locations: resolveLocations(v.location),
         content: sanitizeContent(text(v.content)),
+        mapEmbedUrl: myMapEmbedUrl(text(v.mapUrl)),
       };
     })
     .sort(

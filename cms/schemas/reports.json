@@ -91,6 +91,13 @@
       "name": "記事写真の説明",
       "kind": "text",
       "required": false
+    },
+    {
+      "fieldId": "mapUrl",
+      "name": "取材地図（Google マイマップURL）",
+      "kind": "text",
+      "description": "Google マイマップの共有URLか埋め込みURLを貼り付けます。空欄なら記事詳細に地図を表示しません。",
+      "required": false
     }
   ],
   "customFields": []
