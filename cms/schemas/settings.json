@@ -59,21 +59,21 @@
       "name": "Visionページ｜本文の見出し（英語）",
       "kind": "textArea",
       "required": false,
-      "description": "Visionページ（/vision/）の「Vision」の下に表示する見出しです。"
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
     },
     {
       "fieldId": "visionBodyEn",
       "name": "Visionページ｜本文（英語）",
       "kind": "textArea",
       "required": false,
-      "description": "Visionページ（/vision/）の本文です。空行で段落を分けられます。"
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
     },
     {
       "fieldId": "careerEn",
       "name": "Aboutページ｜略歴（英語）",
       "kind": "textArea",
       "required": false,
-      "description": "Aboutページ（/about/）の人物写真の下に表示する略歴です。"
+      "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
     }
   ],
   "customFields": [
@@ -98,7 +98,8 @@
           "fieldId": "labelEn",
           "name": "表示名（英語）",
           "kind": "text",
-          "required": false
+          "required": false,
+          "description": "英語は直接修正できます。対応する日本語を変更して公開すると、自動翻訳で上書きされます。"
         }
       ],
       "fieldOrderByColumn": [["label", "value", "labelEn"]]

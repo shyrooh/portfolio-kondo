@@ -28,6 +28,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Bundle translation webhook (no secrets or network calls)
+        run: pnpm exec wrangler pages functions build --outdir .wrangler/translation-functions
+        env:
+          WRANGLER_SEND_METRICS: "false"
       - name: Build with published CMS data (when credentials are configured)
         env:
           MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
