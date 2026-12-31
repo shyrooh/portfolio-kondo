@@ -16,10 +16,10 @@ const { album } = Astro.props;
 <BaseLayout title={`${album.location.name} | Gallery`}>
   <article class="wrap">
     <header class="book-heading">
-      <NavigationLink href="/gallery/" label="Galleryへ戻る" back compact />
+      <NavigationLink href="/gallery/" label="Back to Gallery" back compact />
     </header>
     <h1>{album.location.name}</h1>
-    <RegionFilter groups={[]} label="写真" count={album.photos.length} pageSize={6}><PhotoArchive photos={album.photos} /></RegionFilter>
+    <RegionFilter groups={[]} label="photos" count={album.photos.length} pageSize={6}><PhotoArchive photos={album.photos} /></RegionFilter>
   </article>
 </BaseLayout>
 <style>

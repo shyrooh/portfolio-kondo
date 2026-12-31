@@ -390,9 +390,9 @@ test("人物写真は任意で、画像を検証し代替テキストは指定�
   assert.equal(data.portrait.url, `${image.url}?w=1600&fit=max`);
   assert.equal(data.portrait.width, image.width);
   assert.equal(data.portrait.height, image.height);
-  assert.equal(data.portrait.alt, "RYOSUKE KONDOの人物写真");
+  assert.equal(data.portrait.alt, "Portrait of RYOSUKE KONDO");
   const withoutAlt = await loadCms(env, api({ settings: { portrait: image } }));
-  assert.equal(withoutAlt.portrait.alt, "RYOSUKE KONDOの人物写真");
+  assert.equal(withoutAlt.portrait.alt, "Portrait of RYOSUKE KONDO");
   for (const profile of [
     {
       portrait: { ...image, url: "http://example.com/photo.jpg" },

@@ -125,7 +125,7 @@ function setup(
   };
   let Component;
   class Element extends EventTarget {
-    dataset = { pageSize: String(pageSize), label: "写真" };
+    dataset = { pageSize: String(pageSize), label: "photos" };
     querySelector(selector) {
       return selectors[selector];
     }
@@ -177,24 +177,24 @@ function setup(
 test("国に連動する地域、国をまたぐ同名地域、0件、解除を扱う", () => {
   const ui = setup();
   assert.equal(ui.controls.hidden, false);
-  assert.equal(ui.count.textContent, "8件の写真");
+  assert.equal(ui.count.textContent, "8 photos");
   ui.region.value = "ハルキウ";
   ui.region.change();
-  assert.equal(ui.count.textContent, "7件の写真");
+  assert.equal(ui.count.textContent, "7 photos");
   assert.equal(ui.items[8].hidden, true);
   ui.region.value = "リヴィウ";
   ui.region.change();
-  assert.equal(ui.count.textContent, "0件の写真");
+  assert.equal(ui.count.textContent, "0 photos");
   assert.equal(ui.empty.hidden, false);
   ui.country.value = "別の国";
   ui.country.change();
   assert.equal(ui.region.value, "");
   assert.equal(ui.region.options[1].disabled, true);
   assert.equal(ui.region.options[4].disabled, false);
-  assert.equal(ui.count.textContent, "1件の写真");
+  assert.equal(ui.count.textContent, "1 photo");
   ui.reset.click();
   assert.equal(ui.region.disabled, true);
-  assert.equal(ui.count.textContent, "9件の写真");
+  assert.equal(ui.count.textContent, "9 photos");
   assert.equal(ui.empty.hidden, true);
   assert.equal(
     ui.items.some((item) => item.hidden),
@@ -269,7 +269,7 @@ test("全件解除したURLを再読込しても全件を保ち、Astroの履歴
   );
   const restored = setup(6, new URL(ui.browser.location.href).search);
   assert.equal(restored.country.value, "");
-  assert.equal(restored.count.textContent, "9件の写真");
+  assert.equal(restored.count.textContent, "9 photos");
   assert.deepEqual(ui.browser.history.state, {
     index: 3,
     scrollX: 0,

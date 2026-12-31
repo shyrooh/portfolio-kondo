@@ -174,11 +174,11 @@ export function sanitizeContent(html: string) {
       }),
       table: sanitizeHtml.simpleTransform("table", {
         tabindex: "0",
-        "aria-label": "表（横にスクロールできます）",
+        "aria-label": "Table (scroll horizontally)",
       }),
       pre: sanitizeHtml.simpleTransform("pre", {
         tabindex: "0",
-        "aria-label": "コード（横にスクロールできます）",
+        "aria-label": "Code (scroll horizontally)",
       }),
     },
   });
@@ -421,7 +421,7 @@ export async function loadCms(
     locations,
     categories,
     profile,
-    portrait: { ...portrait, alt: "RYOSUKE KONDOの人物写真" },
+    portrait: { ...portrait, alt: "Portrait of RYOSUKE KONDO" },
     heroImage: media(rawProfile.heroImage),
     featuredPhotos,
     regionGroups,

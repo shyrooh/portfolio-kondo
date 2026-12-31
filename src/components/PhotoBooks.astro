@@ -6,12 +6,12 @@ const countries = [...new Set(albums.map(album => album.location.country))];
 ---
 {countries.map(country => <section class="country-books" aria-label={country}>
   <h2>{country}</h2>
-  <div class="books">{albums.filter(album => album.location.country === country).map(({ location, photos }, index) => <a class="photo-book" href={`/gallery/${location.id}/`} aria-label={`${location.name}の写真集、${photos.length}枚`}>
+  <div class="books">{albums.filter(album => album.location.country === country).map(({ location, photos }, index) => <a class="photo-book" href={`/gallery/${location.id}/`} aria-label={`${location.name}: ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}>
     <div class="book-cover"><img src={photos[0]!.photo} alt={photos[0]!.photoAlt} width={photos[0]!.width} height={photos[0]!.height} loading={index === 0 ? "eager" : "lazy"} /></div>
-    <div class="book-label"><h3>{location.name}</h3><span class="meta">{photos.length}枚</span><span class="book-arrow" aria-hidden="true">→</span></div>
+    <div class="book-label"><h3>{location.name}</h3><span class="meta">{photos.length} {photos.length === 1 ? "photo" : "photos"}</span><span class="book-arrow" aria-hidden="true">→</span></div>
   </a>)}</div>
 </section>)}
-{albums.length === 0 && <p class="empty-copy">写真は準備中です。</p>}
+{albums.length === 0 && <p class="empty-copy">No photos are available yet.</p>}
 <style>
 .country-books + .country-books { margin-top:80px; }
 h2 { margin-bottom:24px; padding-bottom:12px; border-bottom:1px solid var(--line); font-size:20px; font-weight:400; }
