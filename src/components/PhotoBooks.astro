@@ -1,8 +1,8 @@
 ---
 import type { PhotoAlbum } from "../lib/photoAlbums";
 interface Props { albums: PhotoAlbum[]; }
-import { localeFromPath, localizedPath } from "../lib/i18n";
-const locale = localeFromPath(Astro.url.pathname);
+import { localizedPath } from "../lib/i18n";
+const locale = Astro.locals.locale;
 const en = locale === "en";
 const { albums } = Astro.props;
 const countries = [...new Set(albums.map(album => album.location.country))];

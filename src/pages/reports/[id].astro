@@ -7,8 +7,8 @@ export const getStaticPaths = (async () => {
   const { reports } = await getCms();
   return reports.map((report, index) => ({ params: { id: report.id }, props: { report, previous: reports[index + 1], next: reports[index - 1] } }));
 }) satisfies GetStaticPaths;
-import { localeFromPath, localizedPath } from "../../lib/i18n";
-const locale = localeFromPath(Astro.url.pathname);
+import { localizedPath } from "../../lib/i18n";
+const locale = Astro.locals.locale;
 const en = locale === "en";
 interface Props { report: Report; previous?: Report; next?: Report; }
 const { report, previous, next } = Astro.props;

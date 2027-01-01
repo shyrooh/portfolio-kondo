@@ -1,5 +1,5 @@
 ---
-const en = Astro.url.pathname.startsWith("/en/");
+const en = Astro.locals.locale === "en";
 ---
 <dialog id="photo-lightbox" aria-label={en ? "Enlarged photograph" : "写真の拡大表示"}>
   <button type="button" class="photo-close icon-button" aria-label={en ? "Close photograph" : "写真を閉じる"} autofocus>

@@ -1,7 +1,7 @@
 ---
 interface Props { groups: { country: string; regions: string[] }[]; label: string; count: number; pageSize?: number; sortable?: boolean; }
 const { groups, label, count, pageSize = 0, sortable = false } = Astro.props;
-const en = Astro.url.pathname.startsWith("/en/");
+const en = Astro.locals.locale === "en";
 const defaultCountry = groups.find(group => group.country === "ウクライナ")?.country ?? "";
 ---
 <region-filter data-locale={en ? "en" : "ja"} data-page-size={pageSize} data-label={label}>

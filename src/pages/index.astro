@@ -4,8 +4,8 @@ import ReportList from "../components/ReportList.astro";
 import GallerySlideshow from "../components/GallerySlideshow.astro";
 import NavigationLink from "../components/NavigationLink.astro";
 import { getCms } from "../lib/microcms";
-import { localeFromPath, localizedPath } from "../lib/i18n";
-const locale = localeFromPath(Astro.url.pathname);
+import { localizedPath } from "../lib/i18n";
+const locale = Astro.locals.locale;
 const { reports, profile, featuredPhotos, heroImage, contacts } = await getCms();
 const homeReports = reports.filter(report => report.image);
 ---

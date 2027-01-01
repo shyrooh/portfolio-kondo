@@ -10,8 +10,8 @@ export const getStaticPaths = (async () => {
   const { gallery, locations } = await getCms();
   return photoAlbums(gallery, locations).map(album => ({ params: { id: album.location.id }, props: { album } }));
 }) satisfies GetStaticPaths;
-import { localeFromPath, localizedPath } from "../../lib/i18n";
-const locale = localeFromPath(Astro.url.pathname);
+import { localizedPath } from "../../lib/i18n";
+const locale = Astro.locals.locale;
 interface Props { album: PhotoAlbum; }
 const { album } = Astro.props;
 ---
