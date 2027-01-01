@@ -40,8 +40,6 @@ CMSを別サービスへ作り直す場合は、スキーマ、原稿、画像�
 | MICROCMS_API_KEY | 本番用の読み取りAPIキー |
 | SITE_URL | 最終公開URL。独自ドメインがある場合はそのURL |
 
-日英の振り分けには`functions/_middleware.js`と`public/_routes.json`も配備する。日本からのアクセスは日本語版、日本以外は英語版へ案内する。ブラウザー言語や手動切替は使用しない。国が取得できない場合は元のURLを維持する。画像等の静的ファイルは振り分け対象外。国内・国外からの実アクセスと302のキャッシュ制御を公開前に確認する。
-
 秘密の値はこの手順書やリポジトリに記載しません。プレビュー環境を使用する場合は、本番とは別に設定・確認します。
 
 Git連携の設定方法は[Cloudflare公式ガイド](https://developers.cloudflare.com/pages/get-started/git-integration/)を参照します。
