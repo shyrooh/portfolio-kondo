@@ -40,6 +40,8 @@ CMSを別サービスへ作り直す場合は、スキーマ、原稿、画像�
 | MICROCMS_API_KEY | 本番用の読み取りAPIキー |
 | SITE_URL | 最終公開URL。独自ドメインがある場合はそのURL |
 
+国別の言語振り分けは、[PR #64](https://github.com/shyrooh/portfolio-kondo/pull/64)の英語UIと/en/配下のURLを先に取り込んでから配備する。`functions/_middleware.js`と`public/_routes.json`も配備し、日本（JP）は日本語版、それ以外の判定可能な国は英語UIへ案内する。国が取得できない場合は元のURLを維持する。画像等の静的ファイル・APIは振り分けず、302の案内はキャッシュしない。公開前に国内・国外からの実アクセスを確認する。
+
 秘密の値はこの手順書やリポジトリに記載しません。プレビュー環境を使用する場合は、本番とは別に設定・確認します。
 
 Git連携の設定方法は[Cloudflare公式ガイド](https://developers.cloudflare.com/pages/get-started/git-integration/)を参照します。
