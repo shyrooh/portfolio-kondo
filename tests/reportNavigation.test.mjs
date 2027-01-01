@@ -14,7 +14,7 @@ async function paths(reports) {
     .replace("export const getStaticPaths", "const getStaticPaths");
   const context = vm.createContext({
     getCms: async () => ({ reports }),
-    Astro: { props: {} },
+    Astro: { props: {}, locals: { locale: "ja" } },
   });
   vm.runInContext(
     ts.transpileModule(`${code}\nglobalThis.result = getStaticPaths();`, {

@@ -41,6 +41,7 @@ function setup(
   itemCount = 9,
   narrow = false,
   sortable = false,
+  english = false,
 ) {
   const media = {
     matches: narrow,
@@ -125,7 +126,11 @@ function setup(
   };
   let Component;
   class Element extends EventTarget {
-    dataset = { pageSize: String(pageSize), label: "写真" };
+    dataset = {
+      pageSize: String(pageSize),
+      label: english ? "photos" : "写真",
+      locale: english ? "en" : "ja",
+    };
     querySelector(selector) {
       return selectors[selector];
     }
@@ -355,4 +360,28 @@ test("report sorting uses publication dates and preserves region filtering", () 
   ui.region.change();
   assert.equal(ui.items.filter((item) => !item.hidden).length, 1);
   assert.equal(ui.items[7].hidden, false);
+});
+
+test("English filters retain URL state and use English count and page labels", () => {
+  const ui = setup(
+    6,
+    "?country=ウクライナ&region=ハルキウ&page=2",
+    9,
+    false,
+    false,
+    true,
+  );
+  assert.equal(ui.count.textContent, "7 photos");
+  assert.equal(ui.pages.children[1].attributes["aria-label"], "Page 2");
+  ui.reset.click();
+  assert.equal(ui.count.textContent, "9 photos");
+  assert.equal(
+    new URL(ui.browser.location.href).searchParams.get("page"),
+    null,
+  );
+});
+
+test("English counts use the singular label for one photo", () => {
+  const ui = setup(6, "?country=別の国", 9, false, false, true);
+  assert.equal(ui.count.textContent, "1 photo");
 });
